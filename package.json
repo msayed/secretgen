@@ -1,6 +1,6 @@
 {
   "name": "secretgen",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "directories": {
     "doc": "docs"
   },
@@ -40,6 +40,7 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "@vite-pwa/astro": "^2.0.5",
     "eslint": "^10.16.0",
     "eslint-plugin-astro": "^3.2.3",
     "typescript": "^6.0.3",

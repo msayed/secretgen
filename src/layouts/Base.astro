@@ -30,7 +30,9 @@ const alt = (l: Lang): string => new URL(`${base}${l === 'ar' ? 'ar/' : ''}${pat
     <link rel="alternate" hreflang="en" href={alt('en')} />
     <link rel="alternate" hreflang="ar" href={alt('ar')} />
     <link rel="alternate" hreflang="x-default" href={alt('en')} />
+    <link rel="manifest" href={`${base}manifest.webmanifest`} />
     <script is:inline src={`${base}init.js`}></script>
+    <script is:inline src={`${base}sw-register.js`} defer></script>
     <title>{title}</title>
   </head>
   <body class="min-h-screen bg-bg text-fg">
@@ -51,7 +53,7 @@ const alt = (l: Lang): string => new URL(`${base}${l === 'ar' ? 'ar/' : ''}${pat
     </main>
     <footer class="border-t border-border">
       <div class="mx-auto flex max-w-7xl flex-col gap-2 px-page py-4 text-sm text-muted">
-        <p>{tr('footer.privacy')}</p>
+        <p>{tr('footer.privacy')} <a href={`${home}verify/`} class="text-accent-fg underline">{tr('nav.verify')}</a></p>
         <p>
           <span class="text-fg">{tr('shortcuts.title')}:</span>
           <kbd class="mx-1 rounded-sm border border-border px-1 font-mono">/</kbd> {tr('shortcuts.search')},

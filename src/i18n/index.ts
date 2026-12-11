@@ -27,5 +27,10 @@ export function formatBits(bits: number, lang: Lang = currentLang()): string {
   return new Intl.NumberFormat(NUMBER_LOCALES[lang], { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(bits);
 }
 
+/** Whole numbers (counts) in the digits of the page language. */
+export function formatInt(n: number, lang: Lang = currentLang()): string {
+  return new Intl.NumberFormat(NUMBER_LOCALES[lang], { maximumFractionDigits: 0 }).format(n);
+}
+
 /** Path prefix of a language: '' for English (the default), '/ar' for Arabic. */
 export const langPrefix = (lang: Lang): string => (lang === 'ar' ? '/ar' : '');

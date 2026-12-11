@@ -1,13 +1,45 @@
 import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
+import { AstroPWAIntegration } from '@vite-pwa/astro';
 
 export default defineConfig({
   // Custom domain at the root: no `base`. public/CNAME keeps GitHub Pages serving it.
   site: 'https://secretgen.dev',
   trailingSlash: 'always',
   build: { inlineStylesheets: 'never' },
-  integrations: [react()],
+  integrations: [
+    react(),
+    AstroPWAIntegration({
+      // A security tool must never run a stale build: the new worker takes over and the page reloads.
+      registerType: 'autoUpdate',
+      // Registration lives in the external same-origin public/sw-register.js, so the CSP needs no extra hash.
+      injectRegister: false,
+      experimental: { directoryAndTrailingSlashHandler: true },
+      manifest: {
+        name: 'secretgen',
+        short_name: 'secretgen',
+        description: 'Passwords and secrets, generated in your browser.',
+        start_url: '/',
+        scope: '/',
+        display: 'standalone',
+        background_color: '#141310',
+        theme_color: '#141310',
+        icons: [
+          { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+        ],
+      },
+      generateSW: {
+        // The whole build: pages in both languages, scripts, styles, fonts and the favicon.
+        // The manifest and its icons are added by the plugin.
+        globPatterns: ['**/*.{html,js,css,woff2,svg}'],
+        cleanupOutdatedCaches: true,
+        clientsClaim: true,
+        skipWaiting: true,
+      },
+    }),
+  ],
   security: {
     // Hash-based CSP emitted as a <meta> per page (PLAN.md §7, M3 notes). `script-src` and
     // `style-src` come from Astro with hashes; the rest mirrors PLAN.md §2.6.

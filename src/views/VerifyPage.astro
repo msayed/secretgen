@@ -1,0 +1,17 @@
+---
+import Verify from '../components/Verify';
+import Base from '../layouts/Base.astro';
+import { t } from '../i18n';
+import type { Lang } from '../i18n';
+
+const { lang } = Astro.props as { lang: Lang };
+const tr = (key: string): string => t(key, {}, lang);
+const home = `${import.meta.env.BASE_URL}${lang === 'ar' ? 'ar/' : ''}`;
+---
+
+<Base title={`${tr('verify.title')} — ${tr('site.name')}`} description={tr('verify.intro')} lang={lang} path="verify/">
+  <p class="mb-3 text-sm"><a href={home} class="text-accent-fg underline">{tr('nav.backToBoard')}</a></p>
+  <h1 class="mb-1 text-3xl font-extrabold tracking-tight">{tr('verify.title')}</h1>
+  <p class="mb-5 max-w-prose text-muted">{tr('verify.intro')}</p>
+  <Verify client:only="react" />
+</Base>

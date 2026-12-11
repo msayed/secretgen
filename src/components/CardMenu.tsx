@@ -52,7 +52,7 @@ export default function CardMenu({ label, items }: { label: string; items: MenuI
           id={menuId}
           role="menu"
           aria-label={label}
-          className="absolute end-0 top-full z-20 mt-1 flex min-w-44 flex-col rounded-md border border-border bg-surface-raised p-1 shadow-lg"
+          className="absolute end-0 top-full z-20 mt-1 flex min-w-44 flex-col rounded-md border border-border bg-surface-raised p-1"
           onKeyDown={(e) => {
             const list = enabled();
             const i = list.indexOf(document.activeElement as HTMLButtonElement);
