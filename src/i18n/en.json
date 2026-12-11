@@ -65,5 +65,18 @@
   "generator.base64-32.title": "Base64 (32 bytes)",
   "generator.base64-32.description": "32 random bytes encoded as standard Base64.",
   "generator.totp-secret.title": "TOTP secret",
-  "generator.totp-secret.description": "A 160-bit Base32 secret for authenticator apps, as recommended by RFC 4226."
+  "generator.totp-secret.description": "A 160-bit Base32 secret for authenticator apps, as recommended by RFC 4226.",
+
+  "param.encoding": "Encoding",
+  "param.bytes": "Size (bytes)",
+  "option.encoding.base64": "Base64",
+  "option.encoding.hex": "Hex",
+  "generator.aes-256-key.title": "AES-256 key",
+  "generator.aes-256-key.description": "A 256-bit random key for AES-256, as Base64 or hex.",
+  "generator.hmac-sha256-key.title": "HMAC-SHA256 key",
+  "generator.hmac-sha256-key.description": "A 256-bit random key matching the SHA-256 output size, as Base64 or hex.",
+  "generator.salt.title": "Salt",
+  "generator.salt.description": "A random salt of at least 128 bits for password hashing or key derivation.",
+  "generator.wifi-password.title": "Wi-Fi password",
+  "generator.wifi-password.description": "A WPA2/WPA3 passphrase of 8 to 63 characters, easy to type on any device."
 }

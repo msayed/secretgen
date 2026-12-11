@@ -65,5 +65,18 @@
   "generator.base64-32.title": "Base64 (٣٢ بايت)",
   "generator.base64-32.description": "٣٢ بايت عشوائيًا بترميز Base64 القياسي.",
   "generator.totp-secret.title": "سرّ TOTP",
-  "generator.totp-secret.description": "سرّ Base32 بحجم ١٦٠ بت لتطبيقات المصادقة كما يوصي RFC 4226."
+  "generator.totp-secret.description": "سرّ Base32 بحجم ١٦٠ بت لتطبيقات المصادقة كما يوصي RFC 4226.",
+
+  "param.encoding": "الترميز",
+  "param.bytes": "الحجم (بايت)",
+  "option.encoding.base64": "Base64",
+  "option.encoding.hex": "Hex",
+  "generator.aes-256-key.title": "مفتاح AES-256",
+  "generator.aes-256-key.description": "مفتاح عشوائي بحجم ٢٥٦ بت لخوارزمية AES-256 بترميز Base64 أو Hex.",
+  "generator.hmac-sha256-key.title": "مفتاح HMAC-SHA256",
+  "generator.hmac-sha256-key.description": "مفتاح عشوائي بحجم ٢٥٦ بت يطابق حجم ناتج SHA-256 بترميز Base64 أو Hex.",
+  "generator.salt.title": "ملح (Salt)",
+  "generator.salt.description": "ملح عشوائي بحجم ١٢٨ بت على الأقل لتجزئة كلمات المرور أو اشتقاق المفاتيح.",
+  "generator.wifi-password.title": "كلمة مرور Wi-Fi",
+  "generator.wifi-password.description": "عبارة مرور WPA2/WPA3 من ٨ إلى ٦٣ حرفًا يسهل إدخالها على أي جهاز."
 }
