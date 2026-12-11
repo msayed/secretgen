@@ -66,6 +66,8 @@ export interface GeneratorDef<P extends Params = Params> {
   entropyBits(p: P): number;
   /** A shell command producing the same shape of output, or null. */
   terminal?(p: P): string | null;
+  /** i18n key of a short caveat shown under the strength meter. */
+  noteKey?: string;
   /** Pinned to a first-time visitor's board. */
   defaultOnBoard?: boolean;
   formats?: readonly FormatId[];

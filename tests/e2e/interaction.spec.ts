@@ -97,10 +97,15 @@ test('board: add, reorder, remove, count and settings persist; values never do',
   const first = (await ids())[0] ?? '';
   expect(first).toBe('strong');
 
-  await page.getByRole('button', { name: t('action.moveLater', { title: t('generator.strong.title') }) }).click();
-  expect((await ids())[1]).toBe('strong');
+  const openMenu = (id: string) => card(page, id).getByRole('button', { name: t('action.more', { title: t(`generator.${id}.title`) }) }).click();
 
-  await page.getByRole('button', { name: t('action.remove', { title: t('generator.pin.title') }) }).click();
+  await openMenu('strong');
+  await page.getByRole('menuitem', { name: t('action.moveDown') }).click();
+  expect((await ids())[1]).toBe('strong');
+  await expect(card(page, 'strong').getByRole('button', { name: t('action.more', { title: t('generator.strong.title') }) })).toBeFocused();
+
+  await openMenu('pin');
+  await page.getByRole('menuitem', { name: t('action.removeFromBoard') }).click();
   expect(await ids()).not.toContain('pin');
 
   await page.getByRole('button', { name: t('action.addGenerator') }).click();
@@ -140,7 +145,8 @@ test('generator page keeps settings (not values) in the URL hash and restores th
   const value = (await page.getByTestId('value').first().textContent()) ?? '';
   expect(page.url()).not.toContain(value);
   await page.getByRole('button', { name: t('action.addToBoard') }).click();
-  await expect(page.getByRole('button', { name: t('action.addToBoard') })).toBeDisabled();
+  await expect(page.getByText(t('status.onBoard'))).toBeVisible();
+  await expect(page.getByRole('button', { name: t('action.addToBoard') })).toHaveCount(0);
   await expectClean(page, w);
 });
 
@@ -150,4 +156,41 @@ test('invalid settings show a message instead of crashing', async ({ page }) => 
   await expect(page.getByRole('alert')).toHaveText(t('card.error'));
   await page.getByLabel(t('param.symbols')).check();
   await expect(page.getByTestId('value').first()).toBeVisible();
+});
+
+test('card menu: arrow keys move, Escape closes and returns focus, disabled ends', async ({ page }) => {
+  await page.goto('./');
+  const trigger = card(page, 'strong').getByRole('button', { name: t('action.more', { title: t('generator.strong.title') }) });
+  await trigger.click();
+  await expect(page.getByRole('menuitem', { name: t('action.moveUp') })).toBeDisabled();
+  await expect(page.getByRole('menuitem', { name: t('action.moveDown') })).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByRole('menuitem', { name: t('action.removeFromBoard') })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('menu')).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+});
+
+test('dragging a card handle onto another card reorders the board', async ({ page }) => {
+  await page.goto('./');
+  const ids = (): Promise<string[]> => page.locator('[data-card-id]').evaluateAll((els) => els.map((e) => e.getAttribute('data-card-id') ?? ''));
+  await expect(page.locator('[data-card-id]').first()).toBeVisible();
+  const before = await ids();
+  const [first, , third] = before;
+  await card(page, first ?? '').getByTestId('drag-handle').dragTo(card(page, third ?? ''));
+  const after = await ids();
+  expect(after[2]).toBe(first);
+  expect([...after].sort()).toEqual([...before].sort());
+  await page.reload();
+  await expect(page.locator('[data-card-id]').first()).toBeVisible();
+  expect(await ids()).toEqual(after);
+});
+
+test('passphrase default uses hyphens between words and PIN shows its caveat', async ({ page }) => {
+  await page.goto('g/passphrase/');
+  const value = (await page.getByTestId('value').first().textContent()) ?? '';
+  expect(value).toMatch(/^[a-z]+(-[a-z]+){5}$/);
+  expect(value).not.toContain('_');
+  await page.goto('g/pin/');
+  await expect(page.getByText(t('note.pin'))).toBeVisible();
 });

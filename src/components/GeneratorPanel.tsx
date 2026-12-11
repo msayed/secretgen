@@ -4,6 +4,7 @@ import { t } from '../i18n';
 import { addEntry } from '../lib/board';
 import { usePrefs } from '../lib/prefs';
 import { useKey } from '../lib/ui';
+import { textButton } from './buttons';
 import { getGenerator } from '../registry';
 import GeneratorCard, { COPY_EVENT } from './GeneratorCard';
 
@@ -26,21 +27,53 @@ export default function GeneratorPanel({ id }: { id: string }) {
   useKey('c', () => root.current?.querySelector('[data-card-id]')?.dispatchEvent(new Event(COPY_EVENT)));
 
   const pinned = prefs.board.some((e) => e.id === id);
+  const terminal = (() => {
+    try {
+      return gen.terminal?.(params) ?? null;
+    } catch {
+      return null;
+    }
+  })();
 
   return (
-    <div ref={root} className="flex max-w-2xl flex-col gap-gutter">
-      <GeneratorCard gen={gen} params={params} count={count} nonce={nonce} masked={prefs.masked} onParams={setParams} onCount={setCount} heading="none" expanded />
-      <div className="flex flex-wrap items-center gap-3 text-sm">
-        <button
-          type="button"
-          disabled={pinned}
-          className="inline-flex min-h-9 items-center rounded-md border border-border bg-surface-raised px-3 hover:border-accent disabled:opacity-60"
-          onClick={() => setBoard(addEntry(prefs.board, id))}
-        >
-          {t('action.addToBoard')}
-        </button>
-        <p className="text-muted">{t('page.shareHint')}</p>
+    <div ref={root} className="grid gap-gutter lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+      <div className="flex flex-col gap-gutter">
+        <GeneratorCard gen={gen} params={params} count={count} nonce={nonce} masked={prefs.masked} onParams={setParams} onCount={setCount} heading="none" expanded reference={false} />
+        <div className="flex flex-wrap items-center gap-3 text-sm">
+          {pinned ? (
+            <span className="inline-flex min-h-9 items-center text-success">{t('status.onBoard')}</span>
+          ) : (
+            <button type="button" className={textButton} onClick={() => setBoard(addEntry(prefs.board, id))}>
+              {t('action.addToBoard')}
+            </button>
+          )}
+          <p className="text-muted">{t('page.shareHint')}</p>
+        </div>
       </div>
+
+      <aside className="flex flex-col gap-4 rounded-lg border border-border bg-surface p-pad">
+        <section aria-labelledby="when-title">
+          <h2 id="when-title" className="mb-1 text-lg font-semibold">
+            {t('page.whenTitle')}
+          </h2>
+          <p className="text-muted">{t(`generator.${id}.when`)}</p>
+        </section>
+        {terminal && (
+          <section aria-labelledby="terminal-title">
+            <h2 id="terminal-title" className="mb-1 text-base font-semibold">
+              {t('card.terminal')}
+            </h2>
+            <code dir="ltr" className="block break-all rounded-md bg-surface-raised p-2 font-mono text-xs">
+              {terminal}
+            </code>
+          </section>
+        )}
+        {gen.docsUrl && (
+          <a href={gen.docsUrl} target="_blank" rel="noopener noreferrer" className="text-accent underline">
+            {t('card.docs')}
+          </a>
+        )}
+      </aside>
     </div>
   );
 }

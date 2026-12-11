@@ -4,17 +4,21 @@ import { addEntry, defaultBoard, moveEntry, removeEntry, updateEntry } from '../
 import { usePrefs } from '../lib/prefs';
 import { useCopy, useKey } from '../lib/ui';
 import { generators, getGenerator } from '../registry';
-import GeneratorCard, { COLLECT_EVENT, COPY_EVENT, iconButton } from './GeneratorCard';
+import CardMenu from './CardMenu';
+import GeneratorCard, { COLLECT_EVENT, COPY_EVENT } from './GeneratorCard';
 import type { CollectDetail } from './GeneratorCard';
-import { CloseIcon, EndIcon, StartIcon } from './icons';
+import { GripIcon } from './icons';
+import { textButton } from './buttons';
 
-const button =
-  'inline-flex min-h-9 items-center justify-center rounded-md border border-border bg-surface-raised px-3 text-sm hover:border-accent';
+const button = textButton;
+const DRAG_TYPE = 'application/x-secretgen-card';
 
 export default function Board() {
   const { prefs, setBoard } = usePrefs();
   const [nonce, setNonce] = useState(0);
   const [adding, setAdding] = useState(false);
+  const [dragId, setDragId] = useState<string | null>(null);
+  const [overId, setOverId] = useState<string | null>(null);
   const { status, copy, message } = useCopy();
   const root = useRef<HTMLDivElement>(null);
   const board = prefs.board;
@@ -81,34 +85,71 @@ export default function Board() {
       {board.length === 0 ? (
         <p className="rounded-lg border border-dashed border-border p-pad text-muted">{t('board.empty')}</p>
       ) : (
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,22rem),1fr))] gap-gutter">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,22rem),1fr))] items-start gap-gutter">
           {board.map((entry, i) => {
             const gen = getGenerator(entry.id);
             const title = t(gen.titleKey);
             return (
-              <GeneratorCard
+              <div
                 key={entry.id}
-                gen={gen}
-                params={entry.params}
-                count={entry.count}
-                nonce={nonce}
-                masked={prefs.masked}
-                onParams={(params) => setBoard(updateEntry(board, entry.id, { params }))}
-                onCount={(count) => setBoard(updateEntry(board, entry.id, { count }))}
-                actions={
-                  <>
-                    <button type="button" className={iconButton} disabled={i === 0} aria-label={t('action.moveEarlier', { title })} onClick={() => setBoard(moveEntry(board, entry.id, -1))}>
-                      <StartIcon />
-                    </button>
-                    <button type="button" className={iconButton} disabled={i === board.length - 1} aria-label={t('action.moveLater', { title })} onClick={() => setBoard(moveEntry(board, entry.id, 1))}>
-                      <EndIcon />
-                    </button>
-                    <button type="button" className={iconButton} aria-label={t('action.remove', { title })} onClick={() => setBoard(removeEntry(board, entry.id))}>
-                      <CloseIcon />
-                    </button>
-                  </>
-                }
-              />
+                className={overId === entry.id && dragId !== entry.id ? 'rounded-lg outline-2 outline-dashed outline-accent' : undefined}
+                onDragOver={(e) => {
+                  if (dragId && e.dataTransfer.types.includes(DRAG_TYPE)) {
+                    e.preventDefault();
+                    setOverId(entry.id);
+                  }
+                }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  const from = board.findIndex((x) => x.id === dragId);
+                  if (from >= 0) setBoard(moveEntry(board, dragId ?? '', i - from));
+                  setDragId(null);
+                  setOverId(null);
+                }}
+              >
+                <GeneratorCard
+                  gen={gen}
+                  params={entry.params}
+                  count={entry.count}
+                  nonce={nonce}
+                  masked={prefs.masked}
+                  onParams={(params) => setBoard(updateEntry(board, entry.id, { params }))}
+                  onCount={(count) => setBoard(updateEntry(board, entry.id, { count }))}
+                  handle={
+                    // Pointer-only: keyboard and touch users reorder with the menu.
+                    <span
+                      aria-hidden="true"
+                      draggable
+                      title={t('action.dragHandle')}
+                      data-testid="drag-handle"
+                      className="-ms-1 mt-1 inline-flex cursor-grab touch-none text-muted active:cursor-grabbing"
+                      onDragStart={(e) => {
+                        e.dataTransfer.setData(DRAG_TYPE, entry.id);
+                        e.dataTransfer.effectAllowed = 'move';
+                        const el = e.currentTarget.closest('[data-card-id]');
+                        if (el) e.dataTransfer.setDragImage(el, 16, 16);
+                        setDragId(entry.id);
+                      }}
+                      onDragEnd={() => {
+                        setDragId(null);
+                        setOverId(null);
+                      }}
+                    >
+                      <GripIcon />
+                    </span>
+                  }
+                  actions={
+                    <CardMenu
+                      label={t('action.more', { title })}
+                      items={[
+                        { label: t('action.moveUp'), disabled: i === 0, onSelect: () => setBoard(moveEntry(board, entry.id, -1)) },
+                        { label: t('action.moveDown'), disabled: i === board.length - 1, onSelect: () => setBoard(moveEntry(board, entry.id, 1)) },
+                        { label: t('action.removeFromBoard'), onSelect: () => setBoard(removeEntry(board, entry.id)) },
+                      ]}
+                    />
+                  }
+                />
+              </div>
             );
           })}
         </div>

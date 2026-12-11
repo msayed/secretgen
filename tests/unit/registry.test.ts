@@ -39,6 +39,8 @@ describe('registry', () => {
     for (const g of generators) {
       needed.add(g.titleKey);
       needed.add(g.descriptionKey);
+      needed.add(`generator.${g.id}.when`);
+      if (g.noteKey) needed.add(g.noteKey);
       for (const def of Object.values(g.params)) keysOf(def).forEach((k) => needed.add(k));
     }
     for (const key of needed) expect(catalog[key], key).toBeTruthy();

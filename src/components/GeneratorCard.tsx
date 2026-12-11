@@ -5,12 +5,10 @@ import { t } from '../i18n';
 import { MAX_COUNT, MIN_COUNT } from '../lib/board';
 import { generatorHref, useCopy } from '../lib/ui';
 import type { AnyGenerator } from '../registry';
+import { iconButton } from './buttons';
 import { CopyIcon, RefreshIcon } from './icons';
 import ParamControls from './ParamControls';
 import StrengthMeter from './StrengthMeter';
-
-export const iconButton =
-  'inline-flex size-9 items-center justify-center rounded-md border border-border bg-surface-raised text-fg hover:border-accent disabled:opacity-40';
 
 /** Dispatched on a card element to copy its values. */
 export const COPY_EVENT = 'sg:copy';
@@ -33,13 +31,17 @@ interface Props {
   onCount(next: number): void;
   /** Board cards link their title to the generator page; the page itself has its own h1. */
   heading?: 'link' | 'none';
-  /** Extra buttons in the card header (move, remove). */
+  /** Extra controls at the end of the card header (the ⋯ menu). */
   actions?: ReactNode;
-  /** Show settings, terminal command and docs link without a disclosure. */
+  /** Drag handle shown at the start of the header. */
+  handle?: ReactNode;
+  /** Show settings without a disclosure. */
   expanded?: boolean;
+  /** Show the terminal equivalent and the specification link inside the card. */
+  reference?: boolean;
 }
 
-export default function GeneratorCard({ gen, params, count, nonce, masked, onParams, onCount, heading = 'link', actions, expanded = false }: Props) {
+export default function GeneratorCard({ gen, params, count, nonce, masked, onParams, onCount, heading = 'link', actions, handle, expanded = false, reference = true }: Props) {
   const [local, setLocal] = useState(0);
   const { copy, message } = useCopy();
   const ref = useRef<HTMLElement>(null);
@@ -85,7 +87,7 @@ export default function GeneratorCard({ gen, params, count, nonce, masked, onPar
     <div className="flex flex-col gap-3 pt-3">
       <ParamControls gen={gen} params={params} onChange={onParams} />
       <CountField count={count} onCount={onCount} />
-      {result.ok && result.terminal && (
+      {reference && result.ok && result.terminal && (
         <div className="text-sm">
           <div className="text-muted">{t('card.terminal')}</div>
           <code dir="ltr" className="mt-1 block break-all rounded-md bg-surface-raised p-2 font-mono text-xs">
@@ -93,7 +95,7 @@ export default function GeneratorCard({ gen, params, count, nonce, masked, onPar
           </code>
         </div>
       )}
-      {gen.docsUrl && (
+      {reference && gen.docsUrl && (
         <a href={gen.docsUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-accent underline">
           {t('card.docs')}
         </a>
@@ -106,19 +108,20 @@ export default function GeneratorCard({ gen, params, count, nonce, masked, onPar
       ref={ref}
       tabIndex={-1}
       data-card-id={gen.id}
-      className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-pad focus:outline-none focus-within:border-accent"
+      className="relative flex flex-col gap-3 rounded-lg border border-border bg-surface p-pad focus:outline-none focus-within:border-accent"
     >
       <header className="flex items-start justify-between gap-2">
+        {handle}
         {heading === 'link' ? (
-          <h2 className="text-lg font-semibold">
+          <h2 className="min-w-0 flex-1 text-lg font-semibold">
             <a href={generatorHref(gen.id)} className="hover:text-accent hover:underline" aria-label={t('action.openPage', { title })}>
               {title}
             </a>
           </h2>
         ) : (
-          <span />
+          <span className="flex-1" />
         )}
-        <div className="flex items-center gap-1">
+        <div className="flex shrink-0 items-center gap-1">
           <button type="button" className={iconButton} aria-label={t('action.regenerate', { title })} onClick={() => setLocal((n) => n + 1)}>
             <RefreshIcon />
           </button>
@@ -151,6 +154,7 @@ export default function GeneratorCard({ gen, params, count, nonce, masked, onPar
             ))}
           </ul>
           <StrengthMeter bits={result.bits} />
+          {gen.noteKey && <p className="text-sm text-muted">{t(gen.noteKey)}</p>}
         </>
       ) : (
         <p role="alert" className="rounded-md border border-danger p-3 text-sm text-danger">
@@ -158,7 +162,8 @@ export default function GeneratorCard({ gen, params, count, nonce, masked, onPar
         </p>
       )}
 
-      <span role="status" aria-live="polite" className="min-h-5 text-sm text-success">
+      {/* Out of flow, so an idle status leaves no gap. */}
+      <span role="status" aria-live="polite" className="pointer-events-none absolute end-3 bottom-3 rounded-sm bg-surface px-1 text-sm text-success">
         {message}
       </span>
 

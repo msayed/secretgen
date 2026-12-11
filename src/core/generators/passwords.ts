@@ -115,6 +115,7 @@ const pin = defineGenerator<LengthOnly>({
   params: { length: lengthParam(4, 12) },
   defaults: { length: 6 },
   defaultOnBoard: true,
+  noteKey: 'note.pin',
   generate: ({ length }) => {
     let out = '';
     for (let i = 0; i < length; i++) out += DIGITS[randomInt(DIGITS.length)];
@@ -138,6 +139,17 @@ function applyCase(word: string, wordCase: WordCase): string {
 
 type PassphraseParams = { words: number; separator: Separator; wordCase: WordCase };
 
+/**
+ * Words usable with a separator. A word that contains the separator (EFF has `drop-down`, `felt-tip`,
+ * `t-shirt`, `yo-yo`) would make word boundaries ambiguous, so it is left out and entropy uses the smaller pool.
+ */
+const POOLS: Record<Separator, readonly string[]> = Object.fromEntries(
+  (Object.entries(SEPARATORS) as [Separator, string][]).map(([name, sep]) => [
+    name,
+    sep === '' ? EFF_LARGE_WORDLIST : EFF_LARGE_WORDLIST.filter((w) => !w.includes(sep)),
+  ]),
+) as Record<Separator, readonly string[]>;
+
 const passphrase = defineGenerator<PassphraseParams>({
   id: 'passphrase',
   category: 'password',
@@ -157,11 +169,12 @@ const passphrase = defineGenerator<PassphraseParams>({
   defaultOnBoard: true,
   generate: ({ words, separator, wordCase }) => {
     const chosen: string[] = [];
-    for (let i = 0; i < words; i++) chosen.push(applyCase(pick(EFF_LARGE_WORDLIST), wordCase));
+    const pool = POOLS[separator];
+    for (let i = 0; i < words; i++) chosen.push(applyCase(pick(pool), wordCase));
     return chosen.join(SEPARATORS[separator]);
   },
-  // Separator and case are fixed by the params, so they add no entropy.
-  entropyBits: ({ words }) => wordsEntropyBits(EFF_LARGE_WORDLIST.length, words),
+  // Case is fixed by the params and adds no entropy; the pool depends on the separator.
+  entropyBits: ({ words, separator }) => wordsEntropyBits(POOLS[separator].length, words),
   docsUrl: 'https://www.eff.org/deeplinks/2016/07/new-wordlists-random-passphrases',
 });
 

@@ -172,10 +172,22 @@ describe('passphrase', () => {
     }
   });
 
-  it('reports words * log2(7776) bits regardless of separator and case', () => {
-    expect(gen.entropyBits(gen.defaults)).toBeCloseTo(6 * Math.log2(7776), 6);
+  it('reports words * log2(pool size) bits; case never matters', () => {
+    expect(gen.entropyBits(gen.defaults)).toBeCloseTo(6 * Math.log2(7772), 6); // hyphen drops 4 words
+    expect(gen.entropyBits({ words: 6, separator: 'hyphen', wordCase: 'upper' })).toBeCloseTo(6 * Math.log2(7772), 6);
     expect(gen.entropyBits({ words: 4, separator: 'none', wordCase: 'upper' })).toBeCloseTo(4 * Math.log2(7776), 6);
     expect(gen.entropyBits({ words: 8, separator: 'dot', wordCase: 'lower' })).toBeCloseTo(8 * Math.log2(7776), 6);
+  });
+
+  it('never picks a word containing the hyphen separator, so splitting is unambiguous', () => {
+    const hyphenated = EFF_LARGE_WORDLIST.filter((w) => w.includes('-'));
+    expect(hyphenated).toEqual(['drop-down', 'felt-tip', 't-shirt', 'yo-yo']);
+    for (const v of samples(gen, { words: 8, separator: 'hyphen', wordCase: 'lower' }, 3_000)) {
+      expect(v).toMatch(/^[a-z]+(-[a-z]+){7}$/);
+    }
+    // Other separators keep the full list.
+    const joined = samples(gen, { words: 8, separator: 'space', wordCase: 'lower' }, 3_000).join(' ');
+    expect(joined).toMatch(/drop-down|felt-tip|t-shirt|yo-yo/);
   });
 
   it('does not repeat values', () => expectAllUnique(samples(gen)));
