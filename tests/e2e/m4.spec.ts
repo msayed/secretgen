@@ -89,15 +89,24 @@ test.describe('language', () => {
     await expect(page.getByRole('button', { name: t('action.copyCard', { title: t('generator.wifi-password.title', {}, 'ar') }, 'ar') })).toBeVisible();
 
     await page.getByRole('link', { name: t('lang.switchTo', {}, 'ar') }).click();
-    await expect(page).toHaveURL(/\/secretgen\/g\/wifi-password\/#length=30&charset=symbols$/);
+    await expect(page).toHaveURL(/^http:\/\/localhost:4321\/g\/wifi-password\/#length=30&charset=symbols$/);
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
   });
 
   test('every page declares both language alternates', async ({ page }) => {
     await page.goto('ar/g/uuid-v7/');
     const alts = await page.locator('link[rel="alternate"]').evaluateAll((els) => els.map((e) => `${e.getAttribute('hreflang')} ${e.getAttribute('href')}`));
-    expect(alts).toContain('en https://msayed.github.io/secretgen/g/uuid-v7/');
-    expect(alts).toContain('ar https://msayed.github.io/secretgen/ar/g/uuid-v7/');
+    expect(alts).toContain('en https://secretgen.dev/g/uuid-v7/');
+    expect(alts).toContain('ar https://secretgen.dev/ar/g/uuid-v7/');
+    expect(alts).toContain('x-default https://secretgen.dev/g/uuid-v7/');
+  });
+
+  test('every page has a self-referencing canonical on the custom domain', async ({ page }) => {
+    for (const [path, canonical] of [['', 'https://secretgen.dev/'], ['ar/', 'https://secretgen.dev/ar/'], ['g/hex/', 'https://secretgen.dev/g/hex/'], ['ar/g/hex/', 'https://secretgen.dev/ar/g/hex/']] as const) {
+      await page.goto(path || './');
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', canonical);
+      expect(await page.locator('link[rel="canonical"]').count()).toBe(1);
+    }
   });
 
   test('Arabic search finds generators, with spelling variants', async ({ page }) => {
@@ -164,7 +173,7 @@ test.describe('fonts and favicon', () => {
     page.on('request', (r) => urls.push(new URL(r.url()).pathname));
     await page.goto('./');
     const href = await page.locator('link[rel="icon"]').getAttribute('href');
-    expect(href).toBe('/secretgen/favicon.svg');
+    expect(href).toBe('/favicon.svg');
     const res = await page.request.get(href ?? '');
     expect(res.status()).toBe(200);
     expect(res.headers()['content-type']).toContain('svg');

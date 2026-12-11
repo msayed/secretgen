@@ -13,7 +13,7 @@ interface Props {
 }
 const { title, description, lang, path } = Astro.props;
 const tr = (key: string): string => t(key, {}, lang);
-const base = import.meta.env.BASE_URL; // '/secretgen/'
+const base = import.meta.env.BASE_URL; // '/' (custom domain, no sub-path)
 const home = `${base}${lang === 'ar' ? 'ar/' : ''}`;
 const alt = (l: Lang): string => new URL(`${base}${l === 'ar' ? 'ar/' : ''}${path}`, Astro.site).href;
 ---
@@ -26,6 +26,7 @@ const alt = (l: Lang): string => new URL(`${base}${l === 'ar' ? 'ar/' : ''}${pat
     <meta name="description" content={description} />
     <meta name="color-scheme" content="dark light" />
     <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <link rel="canonical" href={alt(lang)} />
     <link rel="alternate" hreflang="en" href={alt('en')} />
     <link rel="alternate" hreflang="ar" href={alt('ar')} />
     <link rel="alternate" hreflang="x-default" href={alt('en')} />

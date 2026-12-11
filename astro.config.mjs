@@ -3,8 +3,8 @@ import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  site: 'https://msayed.github.io',
-  base: '/secretgen',
+  // Custom domain at the root: no `base`. public/CNAME keeps GitHub Pages serving it.
+  site: 'https://secretgen.dev',
   trailingSlash: 'always',
   build: { inlineStylesheets: 'never' },
   integrations: [react()],
