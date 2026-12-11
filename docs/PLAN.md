@@ -195,7 +195,7 @@ export function randomInt(maxExclusive: number): number {
 | M1 | Core | `core/` complete with tests (random, charsets, entropy, encoding) | ✅ 2026-12-11 |
 | M2 | Generators | Phase 1 generators in registry, all tested || ✅ 2026-12-11 |
 | M3 | UI | Board, generator pages, search, keyboard, screen-share mode || ✅ 2026-12-11 |
-| M4 | i18n + themes + design | AR/EN, RTL, split-flap, themes |  |
+| M4 | i18n + themes + design | AR/EN, RTL, split-flap, themes | ✅ 2026-12-11 |
 | M5 | Offline + verify | PWA, `/verify`, CSP e2e green → **v0.1 public** |  |
 | M6 | Phase 2 | Context-safe, policies, formats, enterprise pack, WiFi card, bulk |  |
 | M7 | Phase 3 | CLI, key pairs, PQ |  |
