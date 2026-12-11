@@ -1,11 +1,14 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import { FORMAT_IDS, NAME_MAX, azKeyvaultFileCommand, formatValue, isNameValid, secretName } from '../core/formats';
 import type { Params } from '../core/generator';
 import { t } from '../i18n';
 import { MAX_COUNT, MIN_COUNT } from '../lib/board';
 import { generatorHref, useCopy } from '../lib/ui';
 import type { AnyGenerator } from '../registry';
-import { iconButton } from './buttons';
+import CardMenu from './CardMenu';
+import type { MenuItem } from './CardMenu';
+import { iconButton, textButton } from './buttons';
 import { CopyIcon, RefreshIcon } from './icons';
 import FlapText, { changedCells } from './FlapText';
 import ParamControls from './ParamControls';
@@ -42,10 +45,18 @@ interface Props {
   expanded?: boolean;
   /** Show the terminal equivalent and the specification link inside the card. */
   reference?: boolean;
+  /** Custom name for Copy as…; the empty string means each format's default. Held by the card unless the parent owns it. */
+  name?: string;
+  onName?(next: string): void;
 }
 
-export default function GeneratorCard({ gen, params, count, nonce, masked, onParams, onCount, heading = 'link', actions, handle, expanded = false, reference = true }: Props) {
+export default function GeneratorCard({ gen, params, count, nonce, masked, onParams, onCount, heading = 'link', actions, handle, expanded = false, reference = true, name: nameProp, onName }: Props) {
   const [local, setLocal] = useState(0);
+  // The command shown with the shell-history warning, fixed when it was copied (the name may change afterwards).
+  const [azFile, setAzFile] = useState<string | null>(null);
+  const [localName, setLocalName] = useState('');
+  const customName = nameProp ?? localName;
+  const setCustomName = onName ?? setLocalName;
   const { copy, message } = useCopy();
   const ref = useRef<HTMLElement>(null);
   const title = t(gen.titleKey);
@@ -108,10 +119,28 @@ export default function GeneratorCard({ gen, params, count, nonce, masked, onPar
     };
   }, [copy]);
 
+  const name = secretName(gen.id);
+  const formats = gen.formats ?? FORMAT_IDS;
+  const formatItems = (value: string): MenuItem[] =>
+    formats.map((format) => {
+      const fits = isNameValid(format, customName);
+      return {
+        label: t(`format.${format}`),
+        disabled: !fits,
+        ...(!fits ? { hint: t('format.nameInvalid') } : format === 'az-keyvault' ? { hint: t('format.az-keyvault.hint') } : {}),
+        onSelect: () => {
+          void copy(formatValue(format, value, name, customName));
+          setAzFile(format === 'az-keyvault' ? azKeyvaultFileCommand(name, customName) : null);
+        },
+      };
+    });
+  const unsupported = formats.filter((f) => !isNameValid(f, customName)).map((f) => t(`format.${f}`));
+
   const settings = (
     <div className="flex flex-col gap-3 pt-3">
       <ParamControls gen={gen} params={params} onChange={onParams} />
       <CountField count={count} onCount={onCount} />
+      <NameField value={customName} placeholder={name} unsupported={unsupported} allInvalid={unsupported.length === formats.length} onChange={setCustomName} />
       {reference && result.ok && result.terminal && (
         <div className="text-sm">
           <div className="text-muted">{t('card.terminal')}</div>
@@ -172,24 +201,48 @@ export default function GeneratorCard({ gen, params, count, nonce, masked, onPar
             }}
           >
             {result.values.map((v, i) => (
-              <li key={i} className="flex items-start gap-2">
-                <code dir="ltr" className={`flap-board min-w-0 flex-1 font-mono text-sm sm:text-base ${breakChars ? '' : 'break-all'}`}>
-                  {/* The value once, as text, for screen readers and tests; hidden values never reach the DOM. */}
-                  <span data-testid="value" className="sr-only select-none">
-                    {masked ? t('card.valueHidden', { n: i + 1 }) : v}
-                  </span>
-                  <span data-testid="tiles" aria-hidden="true">
-                    {masked ? <FlapText value={MASK} flipKey="mask" /> : <FlapText value={v} from={previous?.[i]} maxFlips={budgets[i] ?? 0} breaksAt={breakChars} flipKey={flipKey} />}
-                  </span>
-                </code>
-                {count > 1 && (
-                  <button type="button" className={iconButton} aria-label={t('action.copyValue', { n: i + 1 })} onClick={() => void copy(v)}>
-                    <CopyIcon />
-                  </button>
-                )}
+              <li key={i} className="flex flex-col gap-1">
+                {/* The format menu sits under the value, not beside it, so it never narrows the tiles. */}
+                <div className="flex items-start gap-2">
+                  <code dir="ltr" className={`flap-board min-w-0 flex-1 font-mono text-sm sm:text-base ${breakChars ? '' : 'break-all'}`}>
+                    {/* The value once, as text, for screen readers and tests; hidden values never reach the DOM. */}
+                    <span data-testid="value" className="sr-only select-none">
+                      {masked ? t('card.valueHidden', { n: i + 1 }) : v}
+                    </span>
+                    <span data-testid="tiles" aria-hidden="true">
+                      {masked ? <FlapText value={MASK} flipKey="mask" /> : <FlapText value={v} from={previous?.[i]} maxFlips={budgets[i] ?? 0} breaksAt={breakChars} flipKey={flipKey} />}
+                    </span>
+                  </code>
+                  {count > 1 && (
+                    <button type="button" className={iconButton} aria-label={t('action.copyValue', { n: i + 1 })} onClick={() => void copy(v)}>
+                      <CopyIcon />
+                    </button>
+                  )}
+                </div>
+                <div className="self-end">
+                  <CardMenu label={t('format.menuLabel', { n: i + 1 })} trigger={t('format.menu')} items={formatItems(v)} />
+                </div>
               </li>
             ))}
           </ul>
+          {azFile !== null && (
+            <div role="alert" className="flex flex-col gap-2 rounded-md border border-warning p-3 text-sm">
+              <p className="font-semibold text-warning">{t('format.az.title')}</p>
+              <p>{t('format.az.warning')}</p>
+              <p>{t('format.az.fileSteps')}</p>
+              <code dir="ltr" className="block break-all rounded-md bg-surface-raised p-2 font-mono text-xs">
+                {azFile}
+              </code>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" className={textButton} onClick={() => void copy(azFile)}>
+                  {t('format.az.copyFile')}
+                </button>
+                <button type="button" className={textButton} onClick={() => setAzFile(null)}>
+                  {t('format.az.dismiss')}
+                </button>
+              </div>
+            </div>
+          )}
           <StrengthMeter bits={result.bits} />
           {gen.noteKey && <p className="text-sm text-muted">{t(gen.noteKey)}</p>}
         </>
@@ -213,6 +266,37 @@ export default function GeneratorCard({ gen, params, count, nonce, masked, onPar
         </details>
       )}
     </article>
+  );
+}
+
+function NameField({ value, placeholder, unsupported, allInvalid, onChange }: { value: string; placeholder: string; unsupported: string[]; allInvalid: boolean; onChange(next: string): void }) {
+  const id = useId();
+  return (
+    <div className="flex flex-col gap-1 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <label htmlFor={id} className="text-muted">
+          {t('format.name')}
+        </label>
+        <input
+          id={id}
+          type="text"
+          dir="ltr"
+          value={value}
+          placeholder={placeholder}
+          maxLength={NAME_MAX}
+          autoComplete="off"
+          spellCheck={false}
+          aria-invalid={allInvalid}
+          aria-describedby={`${id}-hint`}
+          className="min-h-9 w-48 rounded-md border border-border bg-surface-raised px-2 py-1 font-mono text-base aria-invalid:border-danger"
+          onChange={(e) => onChange(e.target.value)}
+        />
+      </div>
+      <p id={`${id}-hint`} className="text-muted">
+        {t('format.nameHint')}
+        {unsupported.length > 0 && ` ${t('format.nameUnsupported', { formats: unsupported.join(', ') })}`}
+      </p>
+    </div>
   );
 }
 

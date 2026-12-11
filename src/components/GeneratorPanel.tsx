@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { sanitizeName } from '../core/formats';
 import { parseParams, serializeParams } from '../core/params';
 import { t } from '../i18n';
 import { addEntry } from '../lib/board';
@@ -13,15 +14,19 @@ export default function GeneratorPanel({ id }: { id: string }) {
   const gen = getGenerator(id);
   const { prefs, setBoard } = usePrefs();
   const [params, setParams] = useState(() => parseParams(gen.params, gen.defaults, window.location.hash));
+  const [name, setName] = useState(() => sanitizeName(new URLSearchParams(window.location.hash.replace(/^#/, '')).get('name')));
   const [count, setCount] = useState(1);
   const [nonce, setNonce] = useState(0);
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const qs = serializeParams(gen.params, params, gen.defaults);
+    // Settings only, never a value: the generator's parameters and the name used by Copy as….
+    const search = new URLSearchParams(serializeParams(gen.params, params, gen.defaults));
+    if (name) search.set('name', name);
+    const qs = search.toString();
     const url = `${window.location.pathname}${window.location.search}${qs ? `#${qs}` : ''}`;
     window.history.replaceState(null, '', url);
-  }, [gen, params]);
+  }, [gen, params, name]);
 
   useKey('r', () => setNonce((n) => n + 1));
   useKey('c', () => root.current?.querySelector('[data-card-id]')?.dispatchEvent(new Event(COPY_EVENT)));
@@ -38,7 +43,7 @@ export default function GeneratorPanel({ id }: { id: string }) {
   return (
     <div ref={root} className="grid gap-gutter lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
       <div className="flex flex-col gap-gutter">
-        <GeneratorCard gen={gen} params={params} count={count} nonce={nonce} masked={prefs.masked} onParams={setParams} onCount={setCount} heading="none" expanded reference={false} />
+        <GeneratorCard gen={gen} params={params} count={count} nonce={nonce} masked={prefs.masked} onParams={setParams} onCount={setCount} name={name} onName={setName} heading="none" expanded reference={false} />
         <div className="flex flex-wrap items-center gap-3 text-sm">
           {pinned ? (
             <span className="inline-flex min-h-9 items-center text-success">{t('status.onBoard')}</span>

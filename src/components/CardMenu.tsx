@@ -1,15 +1,20 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { iconButton } from './buttons';
+import { iconButton, textButton } from './buttons';
 import { MoreIcon } from './icons';
 
 export interface MenuItem {
   label: string;
+  /** A second line under the label, for a caveat that must be seen before choosing. */
+  hint?: string;
   onSelect(): void;
   disabled?: boolean;
 }
 
-/** A ⋯ button opening a menu: Arrow keys move, Enter/Space select, Escape closes and returns focus. */
-export default function CardMenu({ label, items }: { label: string; items: MenuItem[] }) {
+/**
+ * A button opening a menu: Arrow keys move, Enter/Space select, Escape closes and returns focus.
+ * It is a ⋯ icon button unless `trigger` gives it visible text.
+ */
+export default function CardMenu({ label, items, trigger: triggerText }: { label: string; items: MenuItem[]; trigger?: string }) {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const root = useRef<HTMLDivElement>(null);
@@ -38,21 +43,21 @@ export default function CardMenu({ label, items }: { label: string; items: MenuI
       <button
         ref={trigger}
         type="button"
-        className={iconButton}
+        className={triggerText ? textButton : iconButton}
         aria-label={label}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
         onClick={() => setOpen((v) => !v)}
       >
-        <MoreIcon />
+        {triggerText ?? <MoreIcon />}
       </button>
       {open && (
         <div
           id={menuId}
           role="menu"
           aria-label={label}
-          className="absolute end-0 top-full z-20 mt-1 flex min-w-44 flex-col rounded-md border border-border bg-surface-raised p-1"
+          className="absolute end-0 top-full z-20 mt-1 flex min-w-56 flex-col rounded-md border border-border bg-surface-raised p-1"
           onKeyDown={(e) => {
             const list = enabled();
             const i = list.indexOf(document.activeElement as HTMLButtonElement);
@@ -84,6 +89,7 @@ export default function CardMenu({ label, items }: { label: string; items: MenuI
               }}
             >
               {item.label}
+              {item.hint && <span className="block text-xs text-warning">{item.hint}</span>}
             </button>
           ))}
         </div>
