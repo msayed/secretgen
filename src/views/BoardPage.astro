@@ -6,9 +6,22 @@ import type { Lang } from '../i18n';
 
 const { lang } = Astro.props as { lang: Lang };
 const tr = (key: string): string => t(key, {}, lang);
+const webApp = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: tr('site.name'),
+  url: new URL(lang === 'ar' ? 'ar/' : '', Astro.site).href,
+  description: tr('meta.boardDescription'),
+  applicationCategory: 'SecurityApplication',
+  operatingSystem: 'Any',
+  browserRequirements: 'Requires JavaScript',
+  inLanguage: lang,
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
 ---
 
-<Base title={`${tr('site.name')} — ${tr('site.tagline')}`} description={tr('meta.boardDescription')} lang={lang} path="">
+<Base title={`${tr('meta.boardTitle')} — ${tr('site.name')}`} description={tr('meta.boardDescription')} lang={lang} path="" jsonLd={[webApp]}>
   <h1 class="mb-1 text-3xl font-extrabold tracking-tight">{tr('board.title')}</h1>
   <p class="mb-5 text-muted">{tr('site.tagline')}</p>
   <Board client:only="react" />

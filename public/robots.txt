@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://secretgen.dev/sitemap-index.xml

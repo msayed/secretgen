@@ -10,12 +10,19 @@ interface Props {
   lang: Lang;
   /** Page path below the language root, e.g. '' or 'g/strong/'. Used for the language links. */
   path: string;
+  /** schema.org objects, each emitted as a JSON-LD data block. */
+  jsonLd?: readonly object[];
 }
-const { title, description, lang, path } = Astro.props;
+const { title, description, lang, path, jsonLd = [] } = Astro.props;
 const tr = (key: string): string => t(key, {}, lang);
 const base = import.meta.env.BASE_URL; // '/' (custom domain, no sub-path)
 const home = `${base}${lang === 'ar' ? 'ar/' : ''}`;
 const alt = (l: Lang): string => new URL(`${base}${l === 'ar' ? 'ar/' : ''}${path}`, Astro.site).href;
+const canonical = alt(lang);
+const otherLang: Lang = lang === 'ar' ? 'en' : 'ar';
+// Open Graph wants language_TERRITORY.
+const ogLocale: Record<Lang, string> = { en: 'en_US', ar: 'ar_AR' };
+const ogImage = new URL(`${base}og.png`, Astro.site).href;
 ---
 
 <!doctype html>
@@ -26,13 +33,32 @@ const alt = (l: Lang): string => new URL(`${base}${l === 'ar' ? 'ar/' : ''}${pat
     <meta name="description" content={description} />
     <meta name="color-scheme" content="dark light" />
     <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
-    <link rel="canonical" href={alt(lang)} />
+    <link rel="canonical" href={canonical} />
     <link rel="alternate" hreflang="en" href={alt('en')} />
     <link rel="alternate" hreflang="ar" href={alt('ar')} />
     <link rel="alternate" hreflang="x-default" href={alt('en')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={tr('site.name')} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={ogLocale[lang]} />
+    <meta property="og:locale:alternate" content={ogLocale[otherLang]} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={tr('meta.ogImageAlt')} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={tr('meta.ogImageAlt')} />
     <link rel="manifest" href={`${base}manifest.webmanifest`} />
     <script is:inline src={`${base}init.js`}></script>
     <script is:inline src={`${base}sw-register.js`} defer></script>
+    {/* type="application/ld+json" is a data block: the browser never executes it, so CSP script-src does not apply to it. */}
+    {jsonLd.map((data) => <script is:inline type="application/ld+json" set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />)}
     <title>{title}</title>
   </head>
   <body class="min-h-screen bg-bg text-fg">

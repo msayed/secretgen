@@ -2,6 +2,7 @@ import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 import { AstroPWAIntegration } from '@vite-pwa/astro';
+import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
   // Custom domain at the root: no `base`. public/CNAME keeps GitHub Pages serving it.
@@ -10,6 +11,16 @@ export default defineConfig({
   build: { inlineStylesheets: 'never' },
   integrations: [
     react(),
+    sitemap({
+      // English lives at the root and Arabic under /ar/; every page has both, so each entry lists both alternates.
+      i18n: { defaultLocale: 'en', locales: { en: 'en', ar: 'ar' } },
+      // The integration does not emit x-default; point it at the English page, as the <head> links do.
+      serialize(item) {
+        const en = item.links?.find((l) => l.lang === 'en');
+        if (en && !item.links?.some((l) => l.lang === 'x-default')) item.links?.push({ url: en.url, lang: 'x-default' });
+        return item;
+      },
+    }),
     AstroPWAIntegration({
       // A security tool must never run a stale build: the new worker takes over and the page reloads.
       registerType: 'autoUpdate',
