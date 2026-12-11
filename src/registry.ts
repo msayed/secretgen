@@ -1,12 +1,13 @@
 // The single list of generators. UI, pages and search derive from this; nothing else lists generators.
 
 import type { GeneratorDef, Params } from './core/generator';
+import { developerGenerators } from './core/generators/developer';
 import { passwordGenerators } from './core/generators/passwords';
 
 /** Type-erased generator, as stored in the registry. */
 export type AnyGenerator = GeneratorDef<Params>;
 
-export const generators: readonly AnyGenerator[] = [...passwordGenerators];
+export const generators: readonly AnyGenerator[] = [...passwordGenerators, ...developerGenerators];
 
 const byId = new Map<string, AnyGenerator>();
 for (const g of generators) {

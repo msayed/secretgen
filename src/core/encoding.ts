@@ -105,3 +105,16 @@ export function fromCrockford(text: string): Uint8Array {
   const norm = text.toUpperCase().replace(/[IL]/g, '1').replace(/O/g, '0');
   return decodeBits(norm, CROCKFORD, 5);
 }
+
+/**
+ * Crockford Base32 of a non-negative integer as exactly `length` characters,
+ * most significant first, left-padded with `0` (the layout ULID uses).
+ */
+export function toCrockfordInt(value: bigint, length: number): string {
+  if (value < 0n || !Number.isInteger(length) || length < 1 || value >= 1n << BigInt(5 * length)) {
+    throw new RangeError('value does not fit in the requested number of characters');
+  }
+  let out = '';
+  for (let i = 0, v = value; i < length; i++, v >>= 5n) out = CROCKFORD.charAt(Number(v & 31n)) + out;
+  return out;
+}

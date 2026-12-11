@@ -9,6 +9,7 @@ import {
   toBase64,
   toBase64Url,
   toCrockford,
+  toCrockfordInt,
   toHex,
 } from '../../../src/core/encoding';
 import { randomBytes } from '../../../src/core/random';
@@ -96,5 +97,22 @@ describe('strict decoding', () => {
     ['crockford bad char', () => fromCrockford('U')],
   ])('%s', (_name, fn) => {
     expect(fn).toThrow(SyntaxError);
+  });
+});
+
+describe('toCrockfordInt', () => {
+  test('pads on the left to a fixed width', () => {
+    expect(toCrockfordInt(0n, 4)).toBe('0000');
+    expect(toCrockfordInt(31n, 2)).toBe('0Z');
+    expect(toCrockfordInt(32n, 2)).toBe('10');
+    expect(toCrockfordInt(1n << 47n, 10)).toBe('4000000000');
+  });
+
+  test('the largest 48-bit value is 7ZZZZZZZZZ', () => {
+    expect(toCrockfordInt((1n << 48n) - 1n, 10)).toBe('7ZZZZZZZZZ');
+  });
+
+  test.each([[-1n, 2], [1024n, 2], [1n, 0], [1n, 1.5]])('rejects %s in %s chars', (value, length) => {
+    expect(() => toCrockfordInt(value, length)).toThrow(RangeError);
   });
 });
