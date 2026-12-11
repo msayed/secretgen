@@ -1,0 +1,127 @@
+// The generator contract (docs/PLAN.md §4). Pure types and helpers, no DOM access.
+
+export type Category = 'password' | 'developer' | 'encryption' | 'enterprise';
+
+/** Output formatters (Phase 2). Declared here so `GeneratorDef.formats` is stable. */
+export type FormatId =
+  | 'env'
+  | 'json'
+  | 'csharp'
+  | 'powershell'
+  | 'bash'
+  | 'appsettings'
+  | 'k8s-secret'
+  | 'user-secrets'
+  | 'az-keyvault';
+
+export type ParamValue = string | number | boolean;
+export type Params = Record<string, ParamValue>;
+
+interface ParamBase {
+  /** i18n key of the control label. */
+  labelKey: string;
+}
+
+export interface NumberParam extends ParamBase {
+  kind: 'number';
+  /** Inclusive integer bounds. */
+  min: number;
+  max: number;
+}
+
+export interface BooleanParam extends ParamBase {
+  kind: 'boolean';
+}
+
+export interface SelectParam extends ParamBase {
+  kind: 'select';
+  options: readonly (string | number)[];
+  /** i18n key per option value is `${optionKeyPrefix}.${value}`. */
+  optionKeyPrefix: string;
+}
+
+export interface TextParam extends ParamBase {
+  kind: 'text';
+  maxLength: number;
+  /** Accepted values; the whole string must match. */
+  pattern: RegExp;
+}
+
+export type ParamDef = NumberParam | BooleanParam | SelectParam | TextParam;
+
+/** One control definition per parameter; drives UI controls, #hash parsing and validation. */
+export type ParamSpec<P extends Params> = { readonly [K in keyof P]: ParamDef };
+
+export interface GeneratorDef<P extends Params = Params> {
+  /** Kebab-case; also the URL slug. */
+  id: string;
+  category: Category;
+  titleKey: string;
+  descriptionKey: string;
+  params: ParamSpec<P>;
+  defaults: P;
+  /** Throws RangeError on invalid params. */
+  generate(p: P): string;
+  /** Exact entropy in bits of one generated value, derived from the params. */
+  entropyBits(p: P): number;
+  /** A shell command producing the same shape of output, or null. */
+  terminal?(p: P): string | null;
+  formats?: readonly FormatId[];
+  /** Authoritative source for the format or rule; omitted when there is none (e.g. a custom builder). */
+  docsUrl?: string;
+}
+
+/** Throws RangeError unless every param in `spec` is present in `p` and valid. */
+export function assertParams<P extends Params>(spec: ParamSpec<P>, p: P): void {
+  for (const name of Object.keys(spec) as (keyof P & string)[]) {
+    const def = spec[name];
+    const value: unknown = p[name];
+    if (def === undefined) continue;
+    switch (def.kind) {
+      case 'number':
+        if (typeof value !== 'number' || !Number.isInteger(value) || value < def.min || value > def.max) {
+          throw new RangeError(`${name} must be an integer in [${def.min}, ${def.max}]`);
+        }
+        break;
+      case 'boolean':
+        if (typeof value !== 'boolean') throw new RangeError(`${name} must be a boolean`);
+        break;
+      case 'select':
+        if (typeof value === 'boolean' || value === undefined || !def.options.includes(value as string | number)) {
+          throw new RangeError(`${name} must be one of: ${def.options.join(', ')}`);
+        }
+        break;
+      case 'text':
+        if (typeof value !== 'string' || value.length > def.maxLength || !def.pattern.test(value)) {
+          throw new RangeError(`${name} is not a valid value`);
+        }
+        break;
+    }
+  }
+}
+
+/**
+ * Builds a GeneratorDef whose `generate`, `entropyBits` and `terminal` validate
+ * params against the spec first, so each generator body can assume valid input.
+ */
+export function defineGenerator<P extends Params>(def: GeneratorDef<P>): GeneratorDef<P> {
+  const { generate, entropyBits, terminal } = def;
+  const wrapped: GeneratorDef<P> = {
+    ...def,
+    generate(p) {
+      assertParams(def.params, p);
+      return generate(p);
+    },
+    entropyBits(p) {
+      assertParams(def.params, p);
+      return entropyBits(p);
+    },
+  };
+  if (terminal) {
+    wrapped.terminal = (p) => {
+      assertParams(def.params, p);
+      return terminal(p);
+    };
+  }
+  return wrapped;
+}

@@ -20,6 +20,8 @@ A generator is done only when every step below is complete and all checks pass. 
 
 ## 1. Core logic — `src/core/generators/<family>.ts`
 
+One file per family (`passwords`, `developer`, `encryption`). Each exports its `GeneratorDef`s built with `defineGenerator` (which validates params against the `ParamSpec` before `generate`/`entropyBits`/`terminal` run), and `src/registry.ts` concatenates the families. A new family file must be added to the registry list.
+
 - Pure function, no DOM, no side effects.
 - Randomness **only** through `src/core/random.ts` helpers (`randomInt`, `randomBytes`, `pick`, `shuffle`). Never `Math.random`, never `byte % n`.
 - Encoding **only** through `src/core/encoding.ts` (hex, base64, base64url, base32, Crockford). Add a helper there, with tests, if missing.
@@ -47,7 +49,9 @@ Fill every field of `GeneratorDef`: `id` (kebab-case, also the URL slug), `categ
 - Arabic: natural Modern Standard Arabic; keep technical terms in Latin script (UUID, JWT, Base64, HMAC, WPA).
 - No hardcoded UI strings anywhere else.
 
-## 5. Tests — `tests/unit/generators/<id>.test.ts`
+## 5. Tests — `tests/unit/generators/<family>.test.ts`
+
+One test file per family, one `describe` per generator. Use `samples`, `expectAllUnique` and `expectRejected` from `tests/unit/helpers/generator-contract.ts`. `tests/unit/registry.test.ts` already checks ids, defaults, finite entropy, and EN/AR keys for every registered generator.
 
 Minimum coverage (adapt imports to the real paths):
 

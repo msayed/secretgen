@@ -1,0 +1,21 @@
+// The single list of generators. UI, pages and search derive from this; nothing else lists generators.
+
+import type { GeneratorDef, Params } from './core/generator';
+import { passwordGenerators } from './core/generators/passwords';
+
+/** Type-erased generator, as stored in the registry. */
+export type AnyGenerator = GeneratorDef<Params>;
+
+export const generators: readonly AnyGenerator[] = [...passwordGenerators];
+
+const byId = new Map<string, AnyGenerator>();
+for (const g of generators) {
+  if (byId.has(g.id)) throw new Error(`duplicate generator id: ${g.id}`);
+  byId.set(g.id, g);
+}
+
+export function getGenerator(id: string): AnyGenerator {
+  const g = byId.get(id);
+  if (!g) throw new RangeError(`unknown generator: ${id}`);
+  return g;
+}
