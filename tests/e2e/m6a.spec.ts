@@ -181,12 +181,15 @@ for (const lang of ['en', 'ar'] as const) {
         const hostile = `x'; rm -rf / #"$(id)`;
         await nameField(page).fill(hostile);
         await expect(nameField(page)).toHaveAttribute('aria-invalid', 'false');
-        await copyAs(page, FORMAT_IDS.indexOf('user-secrets'));
+        await copyAs(page, FORMAT_IDS.indexOf('json'));
         const copied = await clipboard(page);
-        expect(copied).toBe(formatValue('user-secrets', value, secretName('custom-password'), hostile));
-        expect(copied.startsWith("dotnet user-secrets set 'x'\\''; rm -rf / #\"$(id)' ")).toBe(true);
+        expect(copied).toBe(formatValue('json', value, secretName('custom-password'), hostile));
+        expect(JSON.parse(copied)).toHaveProperty([hostile], value);
+        // Nothing that reaches a shell accepts it.
         await page.getByRole('button', { name: tr('format.menuLabel', { n: 1 }) }).click();
-        await expect(page.getByRole('menuitem').nth(FORMAT_IDS.indexOf('bash'))).toBeDisabled();
+        for (const f of ['bash', 'powershell', 'env', 'user-secrets', 'az-keyvault'] as const) {
+          await expect(page.getByRole('menuitem').nth(FORMAT_IDS.indexOf(f))).toBeDisabled();
+        }
         await page.keyboard.press('Escape');
         await expect(page).toHaveURL(/name=/);
       });
@@ -202,8 +205,10 @@ for (const lang of ['en', 'ar'] as const) {
       });
 
       test('a name with a control character in the URL is ignored', async ({ page }) => {
-        await page.goto(`${url}&name=a%0Ab`);
-        await expect(nameField(page)).toHaveValue('');
+        for (const bad of ['a%0Ab', 'a%E2%80%AEb']) {
+          await page.goto(`${url}&name=${bad}`);
+          await expect(nameField(page)).toHaveValue('');
+        }
       });
 
       test('the name field is accessible', async ({ page }) => {

@@ -179,6 +179,8 @@ const HOSTILE_NAMES = [
   '--x',
   'é',
   '\u2019quoted\u2019',
+  'a\u202Eb',
+  'a\u200Bb',
   'class',
   'string',
   '1abc',
@@ -253,13 +255,24 @@ describe('custom names', () => {
     expect(accepted).toBeGreaterThan(0);
   });
 
-  it('free-text formats take any printable name and quote it; identifier formats refuse injection', () => {
+  it('only the JSON formats take free text; every format that reaches a shell or a parser keeps to an allowlist', () => {
     for (const name of ['x; rm -rf /', "a'b", 'a"b', '$(id)', '`id`', 'a b', 'é']) {
-      for (const format of ['json', 'appsettings', 'user-secrets'] as const) expect(isNameValid(format, name), `${format} ${name}`).toBe(true);
-      for (const format of ['env', 'bash', 'powershell', 'csharp', 'k8s-secret', 'az-keyvault'] as const) {
+      for (const format of ['json', 'appsettings'] as const) expect(isNameValid(format, name), `${format} ${name}`).toBe(true);
+      for (const format of ['env', 'bash', 'powershell', 'csharp', 'k8s-secret', 'az-keyvault', 'user-secrets'] as const) {
         expect(isNameValid(format, name), `${format} ${name}`).toBe(false);
       }
     }
+  });
+
+  it('refuses Unicode format characters (bidi overrides, zero-width) and line separators everywhere', () => {
+    for (const name of ['a\u202Eb', 'a\u200Bb', 'a\u2066b', 'a\uFEFFb', 'a\u2028b', 'a\u2029b', '\u202Ecmd']) {
+      for (const format of FORMAT_IDS) expect(isNameValid(format, name), `${format} ${JSON.stringify(name)}`).toBe(false);
+    }
+  });
+
+  it('user-secrets keys are letters, digits and _ . : -, never starting with -', () => {
+    for (const ok of ['Secrets:JwtSecret', 'a.b', 'A_B-c', 'Jwt:Key', '1a']) expect(isNameValid('user-secrets', ok), ok).toBe(true);
+    for (const bad of ['-a', "a'b", 'a b', 'a/b', 'a=b', 'a\\b', 'é']) expect(isNameValid('user-secrets', bad), bad).toBe(false);
   });
 
   it('control characters and over-long names are refused everywhere', () => {

@@ -57,8 +57,14 @@ const K8S_KEY = /^[-._a-zA-Z0-9]{1,253}$/;
 const DNS_SUBDOMAIN = /^[a-z0-9]([-a-z0-9.]{0,251}[a-z0-9])?$/;
 /** Azure Key Vault secret name: letters, digits and dashes, 1 to 127. Starting with a letter or digit keeps it from reading as an option. */
 const AZ_SECRET_NAME = /^[0-9a-zA-Z][0-9a-zA-Z-]{0,126}$/;
+/** Shell-command keys (user-secrets): what a configuration key really holds; nothing a shell or a reader could misread. */
+const SHELL_KEY = /^[A-Za-z0-9_.:][A-Za-z0-9_.:-]*$/;
+/**
+ * Refused in every name: C0 controls, DEL, line and paragraph separators, and Unicode format characters (category Cf,
+ * which includes the bidirectional overrides that can make a pasted command read differently from what it does).
+ */
 // eslint-disable-next-line no-control-regex -- the point is to refuse control characters
-const CONTROL = /[\u0000-\u001f\u007f]/;
+const CONTROL = /[\u0000-\u001f\u007f\u2028\u2029\p{Cf}]/u;
 
 /** C# reserved words: usable as an identifier only with a leading @. */
 const CSHARP_KEYWORDS = new Set(
@@ -71,7 +77,7 @@ const CSHARP_KEYWORDS = new Set(
   ).split(' '),
 );
 
-/** Free text key (JSON, appsettings, user-secrets): anything printable, bounded. */
+/** Free text key (JSON, appsettings): any text without control or format characters, bounded. Never put in a shell command. */
 function isFreeKey(name: string): boolean {
   return name.length >= 1 && name.length <= NAME_MAX && !CONTROL.test(name);
 }
@@ -115,9 +121,10 @@ function resolveName(format: FormatId, name: string, custom: string | undefined)
     case 'appsettings':
     case 'user-secrets': {
       const key = c ?? `Secrets:${pascal(name)}`;
-      if (!isFreeKey(key)) invalid(format);
-      // The first segment of a path is never empty, and a key that starts with '-' would read as an option.
-      if (format === 'appsettings' ? key.split(':').some((seg) => seg === '') : key.startsWith('-')) invalid(format);
+      // appsettings.json holds the key as JSON text; user-secrets puts it on a command line, so it is held to an allowlist.
+      if (format === 'appsettings' ? !isFreeKey(key) || key.split(':').some((seg) => seg === '') : !SHELL_KEY.test(key) || key.length > NAME_MAX) {
+        invalid(format);
+      }
       return { key };
     }
     case 'k8s-secret': {
