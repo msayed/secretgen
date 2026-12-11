@@ -47,8 +47,13 @@ export async function expectClean(page: Page, w: Watch): Promise<void> {
   const scriptSrc = directive('script-src');
   const styleSrc = directive('style-src');
 
-  for (const text of await page.locator('script:not([src])').allTextContents()) {
+  // Executable inline scripts must be hashed. `application/ld+json` blocks are data, not code: the browser never
+  // runs them, so CSP script-src does not govern them and they are exempt, but only if they are valid JSON.
+  for (const text of await page.locator('script:not([src]):not([type="application/ld+json"])').allTextContents()) {
     expect(scriptSrc, `unhashed inline script: ${text.slice(0, 60)}`).toContain(sha256(text));
+  }
+  for (const text of await page.locator('script[type="application/ld+json"]').allTextContents()) {
+    expect(() => JSON.parse(text), `invalid JSON-LD: ${text.slice(0, 60)}`).not.toThrow();
   }
   for (const text of await page.locator('style').allTextContents()) {
     expect(styleSrc, `unhashed inline style: ${text.slice(0, 60)}`).toContain(sha256(text));

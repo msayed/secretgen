@@ -44,7 +44,7 @@ for (const lang of ['en', 'ar'] as const) {
       const w = await watch(page);
       await page.goto(`${root}g/${g.id}/`);
       await expect(page.locator('html')).toHaveAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
-      await expect(page).toHaveTitle(new RegExp(tr(g.titleKey).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+      await expect(page).toHaveTitle(new RegExp(tr(`generator.${g.id}.seoTitle`).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
       await expect(page.getByRole('heading', { level: 1, name: tr(g.titleKey) })).toBeVisible();
       const value = page.getByTestId('value').first();
       await expect(value).toBeVisible();
