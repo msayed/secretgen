@@ -200,6 +200,11 @@ export function randomInt(maxExclusive: number): number {
 | M6 | Phase 2 | Context-safe, policies, formats, enterprise pack, WiFi card, bulk |
 | M7 | Phase 3 | CLI, key pairs, PQ |
 
+### M3 notes
+
+- **Island hydration vs. CSP.** Astro islands (`client:*`) may emit inline `<script>` bootstraps and `<astro-island>` props, which our strict `script-src 'self'` would block. Verify against the e2e CSP test as soon as the first island lands; the build must still contain no unhashed inline script.
+- **Evaluate Astro's built-in CSP** (`security.csp`, Astro 7.5 here). It injects a `<meta http-equiv="content-security-policy">` per page with `script-src`/`style-src` hashes computed for the inline scripts/styles Astro and its islands emit, and supports `directives`, `scriptDirective` and `styleDirective` for extra hashes/resources. It does not run in `astro dev`; test with build + preview. Decide between (a) keeping our hand-written meta tag and forcing everything external (`inlineStylesheets: 'never'`, no inline island bootstrap), or (b) enabling `security.csp` with hash-only inline allowances and mirroring our remaining directives (`default-src`, `img-src`, `connect-src`, `object-src`, `base-uri`, `form-action`). Prefer whichever keeps `script-src 'self'` free of `unsafe-inline`; hashes are acceptable per §2.6. Record the decision here.
+
 ## 8. Open decisions
 
 - ~~Final name + domain~~ → secretgen.dev on GitHub Pages (apex A/AAAA records + `www` CNAME, verified domain, Enforce HTTPS)
