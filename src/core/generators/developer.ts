@@ -54,6 +54,7 @@ const uuidV4Generator = defineGenerator<NoParams>({
   descriptionKey: 'generator.uuid-v4.description',
   params: {},
   defaults: {},
+  defaultOnBoard: true,
   generate: () => uuidV4(),
   entropyBits: () => 122,
   docsUrl: `${RFC_9562}#name-uuid-version-4`,
@@ -158,6 +159,7 @@ const jwtSecret = defineGenerator<{ algorithm: keyof typeof JWT_BYTES }>({
     },
   },
   defaults: { algorithm: 'HS256' },
+  defaultOnBoard: true,
   // RFC 7518 §3.2: the key must be at least as large as the hash output (256 / 512 bits).
   generate: ({ algorithm }) => toBase64Url(randomBytes(JWT_BYTES[algorithm]), false),
   entropyBits: ({ algorithm }) => bytesEntropyBits(JWT_BYTES[algorithm]),

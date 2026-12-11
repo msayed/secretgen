@@ -66,6 +66,8 @@ export interface GeneratorDef<P extends Params = Params> {
   entropyBits(p: P): number;
   /** A shell command producing the same shape of output, or null. */
   terminal?(p: P): string | null;
+  /** Pinned to a first-time visitor's board. */
+  defaultOnBoard?: boolean;
   formats?: readonly FormatId[];
   /** Authoritative source for the format or rule; omitted when there is none (e.g. a custom builder). */
   docsUrl?: string;

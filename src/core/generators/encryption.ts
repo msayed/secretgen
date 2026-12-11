@@ -28,7 +28,7 @@ function opensslRand(byteCount: number, encoding: KeyEncoding): string {
 type EncodingParams = { encoding: KeyEncoding };
 
 /** A fixed-size random key in hex or Base64. */
-const fixedKey = (id: string, byteCount: number, docsUrl: string) =>
+const fixedKey = (id: string, byteCount: number, docsUrl: string, defaultOnBoard = false) =>
   defineGenerator<EncodingParams>({
     id,
     category: 'encryption',
@@ -40,10 +40,11 @@ const fixedKey = (id: string, byteCount: number, docsUrl: string) =>
     entropyBits: () => bytesEntropyBits(byteCount),
     terminal: ({ encoding }) => opensslRand(byteCount, encoding),
     docsUrl,
+    ...(defaultOnBoard ? { defaultOnBoard } : {}),
   });
 
 /** FIPS 197: AES-256 uses a 256-bit key. */
-const aes256Key = fixedKey('aes-256-key', 32, 'https://csrc.nist.gov/pubs/fips/197/final');
+const aes256Key = fixedKey('aes-256-key', 32, 'https://csrc.nist.gov/pubs/fips/197/final', true);
 
 /** RFC 2104 §3: keys shorter than L bytes (L = 32 for SHA-256) are strongly discouraged. */
 const hmacSha256Key = fixedKey('hmac-sha256-key', 32, 'https://www.rfc-editor.org/rfc/rfc2104.html#section-3');

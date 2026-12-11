@@ -16,6 +16,10 @@ for (const g of generators) {
   byId.set(g.id, g);
 }
 
+export function findGenerator(id: string): AnyGenerator | undefined {
+  return byId.get(id);
+}
+
 export function getGenerator(id: string): AnyGenerator {
   const g = byId.get(id);
   if (!g) throw new RangeError(`unknown generator: ${id}`);

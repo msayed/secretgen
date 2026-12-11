@@ -66,6 +66,7 @@ const lengthPreset = (
   def: number,
   classes: Classes,
   docsUrl: string | undefined,
+  defaultOnBoard = false,
 ) =>
   defineGenerator<LengthOnly>({
     id,
@@ -77,9 +78,10 @@ const lengthPreset = (
     generate: (p) => generatePassword(p.length, classes),
     entropyBits: (p) => passwordEntropyBits(p.length, classes),
     ...(docsUrl ? { docsUrl } : {}),
+    ...(defaultOnBoard ? { defaultOnBoard } : {}),
   });
 
-const strong = lengthPreset('strong', 8, 16, ALL, OWASP_SPECIAL_CHARACTERS);
+const strong = lengthPreset('strong', 8, 16, ALL, OWASP_SPECIAL_CHARACTERS, true);
 const fortKnox = lengthPreset('fort-knox', 16, 32, ALL, OWASP_SPECIAL_CHARACTERS);
 const noAmbiguous = lengthPreset('no-ambiguous', 8, 20, { ...ALL, excludeAmbiguous: true }, undefined);
 
@@ -112,6 +114,7 @@ const pin = defineGenerator<LengthOnly>({
   descriptionKey: 'generator.pin.description',
   params: { length: lengthParam(4, 12) },
   defaults: { length: 6 },
+  defaultOnBoard: true,
   generate: ({ length }) => {
     let out = '';
     for (let i = 0; i < length; i++) out += DIGITS[randomInt(DIGITS.length)];
@@ -151,6 +154,7 @@ const passphrase = defineGenerator<PassphraseParams>({
     wordCase: { kind: 'select', labelKey: 'param.wordCase', options: CASES, optionKeyPrefix: 'option.wordCase' },
   },
   defaults: { words: 6, separator: 'hyphen', wordCase: 'lower' },
+  defaultOnBoard: true,
   generate: ({ words, separator, wordCase }) => {
     const chosen: string[] = [];
     for (let i = 0; i < words; i++) chosen.push(applyCase(pick(EFF_LARGE_WORDLIST), wordCase));
