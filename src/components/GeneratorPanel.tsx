@@ -7,6 +7,7 @@ import { usePrefs } from '../lib/prefs';
 import { useKey } from '../lib/ui';
 import { textButton } from './buttons';
 import { getGenerator } from '../registry';
+import DocsLinks from './DocsLinks';
 import GeneratorCard, { COPY_EVENT } from './GeneratorCard';
 
 /** The interactive part of /g/[id]. Settings live in the URL hash; generated values never do. */
@@ -73,11 +74,7 @@ export default function GeneratorPanel({ id }: { id: string }) {
             </code>
           </section>
         )}
-        {gen.docsUrl && (
-          <a href={gen.docsUrl} target="_blank" rel="noopener noreferrer" className="text-accent-fg underline">
-            {t('card.docs')}
-          </a>
-        )}
+        <DocsLinks docs={gen.docsUrl} className="text-accent-fg underline" />
       </aside>
     </div>
   );

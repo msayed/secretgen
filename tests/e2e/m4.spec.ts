@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { t } from '../../src/i18n';
-import { expectAccessible, expectClean, watch } from './helpers';
+import { expectAccessible, expectClean, shortcutsReady, watch } from './helpers';
 
 const attr = (page: Page, name: 'theme' | 'accent'): Promise<string | undefined> =>
   page.evaluate((n) => document.documentElement.dataset[n], name);
@@ -146,6 +146,7 @@ test.describe('language', () => {
     await page.goto('ar/');
     const strong = card(page, 'strong');
     const before = (await strong.getByTestId('value').first().textContent()) ?? '';
+    await shortcutsReady(page, 'r');
     await page.keyboard.press('r');
     await expect.poll(async () => (await strong.getByTestId('value').first().textContent()) ?? '').not.toBe(before);
     await strong.getByRole('button', { name: t('action.copyCard', { title: t('generator.strong.title', {}, 'ar') }, 'ar') }).click();
@@ -191,6 +192,7 @@ test.describe('split-flap animation', () => {
     expect(await strong.locator('.is-flipping').count()).toBe(0);
     const before = (await strong.getByTestId('value').first().textContent()) ?? '';
 
+    await shortcutsReady(page, 'r');
     await page.keyboard.press('r');
     await expect(strong.locator('.is-flipping').first()).toBeVisible();
     expect(await page.locator('[style]').count()).toBe(0);
@@ -218,6 +220,7 @@ test.describe('split-flap animation', () => {
     await page.goto('./');
     const strong = card(page, 'strong');
     const before = (await strong.getByTestId('value').first().textContent()) ?? '';
+    await shortcutsReady(page, 'r');
     await page.keyboard.press('r');
     await expect.poll(async () => (await strong.getByTestId('value').first().textContent()) ?? '').not.toBe(before);
     expect(await page.locator('.is-flipping').count()).toBe(0);
@@ -228,6 +231,7 @@ test.describe('split-flap animation', () => {
   test('screen-share mode shows bullets as tiles without animating', async ({ page }) => {
     await page.goto('./');
     await page.getByRole('button', { name: t('mask.toggle') }).click();
+    await shortcutsReady(page, 'r');
     await page.keyboard.press('r');
     await expect(card(page, 'strong').locator('.flap-cell')).toHaveCount(4);
     expect(await page.locator('.is-flipping').count()).toBe(0);
@@ -336,6 +340,7 @@ test.describe('flap tiles: bidi, accessibility, copy, long values', () => {
       // Animation is capped: 10 values x up to 64+ cells never flip more than 96 tiles.
       const before = await page.getByTestId('value').allTextContents();
       await page.locator('h1').click(); // leave the count field: shortcuts ignore typing targets
+      await shortcutsReady(page, 'r');
       await page.keyboard.press('r');
       await expect.poll(async () => page.locator('.is-flipping').count()).toBeGreaterThan(0);
       expect(await page.locator('.is-flipping').count()).toBeLessThanOrEqual(96);

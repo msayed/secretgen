@@ -1,6 +1,6 @@
 {
   "name": "secretgen",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "directories": {
     "doc": "docs"
   },
@@ -29,6 +29,7 @@
     "@fontsource/cairo": "^5.3.1",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.5.0",
+    "qrcode-generator": "2.0.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tailwindcss": "^4.3.5"
@@ -44,6 +45,7 @@
     "@vite-pwa/astro": "^2.0.5",
     "eslint": "^10.16.0",
     "eslint-plugin-astro": "^3.2.3",
+    "jsqr": "1.4.0",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.75.0",
     "vitest": "^5.1.2"

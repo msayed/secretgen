@@ -175,7 +175,7 @@ describe('api-key', () => {
   });
 
   it('rejects bad prefix and length', () =>
-    expectRejected(gen, { prefix: 'sk key' }, { prefix: 'é' }, { prefix: 'a'.repeat(17) }, { length: 15 }, { length: 129 }));
+    expectRejected(gen, { prefix: 'sk key' }, { prefix: 'é' }, { prefix: '-' }, { prefix: '-sk_' }, { prefix: 'a'.repeat(17) }, { length: 15 }, { length: 129 }));
 });
 
 describe('jwt-secret', () => {

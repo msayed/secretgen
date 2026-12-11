@@ -38,6 +38,16 @@ export function isTypingTarget(target: EventTarget | null): boolean {
 }
 
 /** Single-key shortcuts (no Ctrl/⌘/Alt), ignored while typing in a field. */
+// Keys with a listener attached, counted, mirrored on <html data-shortcuts="c r">: a ready signal for tests and
+// tools that drive the page by keyboard.
+const activeKeys = new Map<string, number>();
+function markKey(key: string, delta: 1 | -1): void {
+  const n = (activeKeys.get(key) ?? 0) + delta;
+  if (n > 0) activeKeys.set(key, n);
+  else activeKeys.delete(key);
+  document.documentElement.dataset.shortcuts = [...activeKeys.keys()].sort().join(' ');
+}
+
 export function useKey(key: string, handler: () => void): void {
   const latest = useRef(handler);
   latest.current = handler;
@@ -50,6 +60,10 @@ export function useKey(key: string, handler: () => void): void {
       }
     };
     document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
+    markKey(key, 1);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      markKey(key, -1);
+    };
   }, [key]);
 }

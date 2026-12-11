@@ -47,4 +47,5 @@ Keep these script names; CI calls them.
 
 - Work one milestone at a time (see `docs/PLAN.md` §7). Stop at the end of a milestone and summarize what changed and what's next.
 - Small commits, Conventional Commits (`feat:`, `fix:`, `test:`, `chore:`, `docs:`).
+- Never push and never create or push tags. Commit only when asked. The owner pushes.
 - Do not copy code, text, guides, or design from randomkeygen.com or any other generator site.

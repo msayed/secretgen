@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { FORMAT_IDS, NAME_MAX, azKeyvaultFileCommand, formatValue, isNameValid, secretName } from '../core/formats';
 import type { LocalInputDef, LocalInputs, Params, RuleResult } from '../core/generator';
@@ -7,12 +7,17 @@ import { MAX_COUNT, MIN_COUNT } from '../lib/board';
 import { generatorHref, useCopy } from '../lib/ui';
 import type { AnyGenerator } from '../registry';
 import CardMenu from './CardMenu';
+import DocsLinks from './DocsLinks';
+import BulkExport from './BulkExport';
 import type { MenuItem } from './CardMenu';
 import { iconButton, textButton } from './buttons';
 import { CopyIcon, RefreshIcon } from './icons';
 import FlapText, { changedCells } from './FlapText';
 import ParamControls from './ParamControls';
 import StrengthMeter from './StrengthMeter';
+
+// Only the Wi-Fi page needs the QR encoder: loaded on demand so other pages hydrate without it.
+const WifiCard = lazy(() => import('./WifiCard'));
 
 /** Dispatched on a card element to copy its values. */
 export const COPY_EVENT = 'sg:copy';
@@ -144,7 +149,8 @@ export default function GeneratorCard({ gen, params, count, nonce, masked, onPar
       <ParamControls gen={gen} params={params} onChange={onParams} />
       {gen.localInputs && <LocalFields defs={gen.localInputs} values={inputs} onChange={setInputs} />}
       <CountField count={count} onCount={onCount} />
-      <NameField value={customName} placeholder={name} unsupported={unsupported} allInvalid={unsupported.length === formats.length} onChange={setCustomName} />
+      {expanded && <BulkExport gen={gen} params={params} inputs={inputs} />}
+      {formats.length > 0 && <NameField value={customName} placeholder={name} unsupported={unsupported} allInvalid={unsupported.length === formats.length} onChange={setCustomName} />}
       {reference && result.ok && result.terminal && (
         <div className="text-sm">
           <div className="text-muted">{t('card.terminal')}</div>
@@ -153,11 +159,7 @@ export default function GeneratorCard({ gen, params, count, nonce, masked, onPar
           </code>
         </div>
       )}
-      {reference && gen.docsUrl && (
-        <a href={gen.docsUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-accent-fg underline">
-          {t('card.docs')}
-        </a>
-      )}
+      {reference && <DocsLinks docs={gen.docsUrl} className="text-sm text-accent-fg underline" />}
     </div>
   );
 
@@ -223,9 +225,11 @@ export default function GeneratorCard({ gen, params, count, nonce, masked, onPar
                     </button>
                   )}
                 </div>
-                <div className="self-end">
-                  <CardMenu label={t('format.menuLabel', { n: i + 1 })} trigger={t('format.menu')} items={formatItems(v)} />
-                </div>
+                {formats.length > 0 && (
+                  <div className="self-end">
+                    <CardMenu label={t('format.menuLabel', { n: i + 1 })} trigger={t('format.menu')} items={formatItems(v)} />
+                  </div>
+                )}
               </li>
             ))}
           </ul>
@@ -249,6 +253,11 @@ export default function GeneratorCard({ gen, params, count, nonce, masked, onPar
           )}
           <StrengthMeter bits={result.bits} />
           {gen.rules && <RuleChecklist rules={gen.rules(result.values, params, inputs)} />}
+          {expanded && gen.wifiCard && result.values[0] !== undefined && (
+            <Suspense fallback={null}>
+              <WifiCard password={result.values[0]} masked={masked} />
+            </Suspense>
+          )}
           {gen.noteKey && <p className="text-sm text-muted">{t(gen.noteKey)}</p>}
         </>
       ) : (

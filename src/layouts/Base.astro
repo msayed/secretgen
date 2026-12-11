@@ -12,8 +12,10 @@ interface Props {
   path: string;
   /** schema.org objects, each emitted as a JSON-LD data block. */
   jsonLd?: readonly object[];
+  /** For pages that are not a URL of their own (the 404 page): no canonical or language links, and noindex. */
+  noindex?: boolean;
 }
-const { title, description, lang, path, jsonLd = [] } = Astro.props;
+const { title, description, lang, path, jsonLd = [], noindex = false } = Astro.props;
 const tr = (key: string): string => t(key, {}, lang);
 const base = import.meta.env.BASE_URL; // '/' (custom domain, no sub-path)
 const home = `${base}${lang === 'ar' ? 'ar/' : ''}`;
@@ -33,15 +35,23 @@ const ogImage = new URL(`${base}og.png`, Astro.site).href;
     <meta name="description" content={description} />
     <meta name="color-scheme" content="dark light" />
     <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
-    <link rel="canonical" href={canonical} />
-    <link rel="alternate" hreflang="en" href={alt('en')} />
-    <link rel="alternate" hreflang="ar" href={alt('ar')} />
-    <link rel="alternate" hreflang="x-default" href={alt('en')} />
+    {
+      noindex ? (
+        <meta name="robots" content="noindex" />
+      ) : (
+        <>
+          <link rel="canonical" href={canonical} />
+          <link rel="alternate" hreflang="en" href={alt('en')} />
+          <link rel="alternate" hreflang="ar" href={alt('ar')} />
+          <link rel="alternate" hreflang="x-default" href={alt('en')} />
+        </>
+      )
+    }
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={tr('site.name')} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
+    {!noindex && <meta property="og:url" content={canonical} />}
     <meta property="og:locale" content={ogLocale[lang]} />
     <meta property="og:locale:alternate" content={ogLocale[otherLang]} />
     <meta property="og:image" content={ogImage} />

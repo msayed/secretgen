@@ -105,6 +105,7 @@ const wifiPassword = defineGenerator<WifiParams>({
     return leadingEntropyBits(length, alphabet, first);
   },
   docsUrl: 'https://man.netbsd.org/hostapd.conf.5',
+  wifiCard: true,
 });
 
 export const encryptionGenerators = [aes256Key, hmacSha256Key, salt, wifiPassword];

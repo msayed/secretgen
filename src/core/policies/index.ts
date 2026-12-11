@@ -41,7 +41,7 @@ const ANY_DELIMITER = /[^\p{L}\p{N}]+/u;
 const SQL_WORDS = ['password', 'admin', 'administrator', 'sa', 'sysadmin'];
 
 const MAX_INPUT = 64;
-const input = (local: LocalInputs, id: string): string => (local[id] ?? '').slice(0, MAX_INPUT).trim();
+export const input = (local: LocalInputs, id: string): string => (local[id] ?? '').slice(0, MAX_INPUT).trim();
 const tokens = (texts: readonly string[], rule: string, fold: (c: string) => string, minLength: number): Token[] =>
   texts.filter((t) => t.length >= minLength).map((t) => ({ text: [...t].map(fold).join(''), rule }));
 
@@ -98,7 +98,7 @@ function policyGenerator<P extends Params & WithDestination>(def: {
   defaults: P;
   build(p: P, local: LocalInputs): Built;
   localInputs?: GeneratorDef<P>['localInputs'];
-  docsUrl?: string;
+  docsUrl?: GeneratorDef<P>['docsUrl'];
   /** Whether `note.<id>` exists. */
   note?: boolean;
 }): GeneratorDef<P> {
@@ -151,12 +151,21 @@ const toggle = (name: string): ParamDef => ({ kind: 'boolean', labelKey: `param.
 
 // ---------------------------------------------------------------- Windows / Active Directory
 
-const AD_URL =
-  'https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/password-must-meet-complexity-requirements';
+const AD_DOCS = [
+  {
+    url: 'https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/password-must-meet-complexity-requirements',
+    labelKey: 'docs.adComplexity',
+  },
+  {
+    url: 'https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/minimum-password-length',
+    labelKey: 'docs.adMinLength',
+  },
+];
 
 const ad = policyGenerator<WithDestination>({
   id: 'policy-ad',
-  // The page names no length; 8 is the minimum it pairs the policy with. 128 is this app's cap.
+  // "Minimum password length": a domain may require 0 to 14 characters ("greater than 14 isn't supported"),
+  // and Microsoft recommends at least 8. The default of 16 meets any minimum a domain can set. 128 is this app's cap.
   params: { length: lengthParam(8, 128), destination: destinationParam },
   defaults: { length: 16, destination: 'none' },
   localInputs: [
@@ -184,7 +193,7 @@ const ad = policyGenerator<WithDestination>({
       ],
     };
   },
-  docsUrl: AD_URL,
+  docsUrl: AD_DOCS,
   note: true,
 });
 
@@ -224,6 +233,17 @@ const entra = policyGenerator<WithDestination>({
 
 // ---------------------------------------------------------------- SQL Server CHECK_POLICY = ON
 
+/** SQL Server CHECK_POLICY = ON, for a password that must not contain `login`. */
+export function sqlServerSpec(destination: ContextId, login: string): Spec {
+  return {
+    ...compose([LOWER, UPPER, DIGITS, SQL_SPECIAL], 3, destination),
+    ...noTokens,
+    // "doesn't contain the account name" (any length, any case: stricter), and none of the listed words
+    // anywhere in it (the page says "any of the following"; containing them is the stricter reading).
+    tokens: [...tokens([login], 'login', lowerFold, 1), ...tokens(SQL_WORDS, 'words', lowerFold, 1)],
+  };
+}
+
 const sqlServer = policyGenerator<WithDestination>({
   id: 'policy-sqlserver',
   // "at least eight characters long" and "can be up to 128 characters long".
@@ -233,13 +253,7 @@ const sqlServer = policyGenerator<WithDestination>({
   build: ({ length, destination }, local) => {
     const login = input(local, 'login');
     return {
-      spec: {
-        ...compose([LOWER, UPPER, DIGITS, SQL_SPECIAL], 3, destination),
-        ...noTokens,
-        // "doesn't contain the account name" (any length, any case: stricter), and none of the listed words
-        // anywhere in it (the page says "any of the following"; containing them is the stricter reading).
-        tokens: [...tokens([login], 'login', lowerFold, 1), ...tokens(SQL_WORDS, 'words', lowerFold, 1)],
-      },
+      spec: sqlServerSpec(destination, login),
       length,
       minLength: 8,
       maxLength: 128,
@@ -278,11 +292,27 @@ const oracle = policyGenerator<WithDestination>({
       { key: 'rule.oracleUnquoted', rule: 'alphabet' },
     ],
   }),
-  docsUrl: 'https://docs.oracle.com/en/database/oracle/oracle-database/19/dbseg/minimum-requirements-passwords.html',
+  docsUrl: [{ url: 'https://docs.oracle.com/en/database/oracle/oracle-database/19/dbseg/minimum-requirements-passwords.html', labelKey: 'docs.oracle19c' }],
   note: true,
 });
 
 // ---------------------------------------------------------------- Oracle ora12c_verify_function
+
+/** ora12c_verify_function, for user `user` of database `db`. */
+export function oracle12cSpec(destination: ContextId, user: string, db: string): Spec {
+  return {
+    // "at least one numeric and one alphabetic character" and "at least 1 special character".
+    ...compose([LETTERS, DIGITS, ORACLE_SPECIAL], 3, destination),
+    ...noTokens,
+    // "not the same as the user name or the user name reversed", "not the same as the database name":
+    // refused as substrings in any case (stricter). "does not contain the word oracle".
+    tokens: [
+      ...tokens([user, [...user].reverse().join('')], 'username', lowerFold, 1),
+      ...tokens([db], 'database', lowerFold, 1),
+      ...tokens(['oracle'], 'oracle', lowerFold, 1),
+    ],
+  };
+}
 
 const oracle12c = policyGenerator<WithDestination>({
   id: 'policy-oracle-12c',
@@ -297,18 +327,7 @@ const oracle12c = policyGenerator<WithDestination>({
     const user = input(local, 'username');
     const db = input(local, 'database');
     return {
-      spec: {
-        // "at least one numeric and one alphabetic character" and "at least 1 special character".
-        ...compose([LETTERS, DIGITS, ORACLE_SPECIAL], 3, destination),
-        ...noTokens,
-        // "not the same as the user name or the user name reversed", "not the same as the database name":
-        // refused as substrings in any case (stricter). "does not contain the word oracle".
-        tokens: [
-          ...tokens([user, [...user].reverse().join('')], 'username', lowerFold, 1),
-          ...tokens([db], 'database', lowerFold, 1),
-          ...tokens(['oracle'], 'oracle', lowerFold, 1),
-        ],
-      },
+      spec: oracle12cSpec(destination, user, db),
       length,
       minLength: 8,
       maxLength: 30,
@@ -322,7 +341,7 @@ const oracle12c = policyGenerator<WithDestination>({
       ],
     };
   },
-  docsUrl: 'https://docs.oracle.com/en/database/oracle/oracle-database/19/dbseg/managing-complexity-passwords.html',
+  docsUrl: [{ url: 'https://docs.oracle.com/en/database/oracle/oracle-database/19/dbseg/managing-complexity-passwords.html', labelKey: 'docs.oracle19c' }],
   note: true,
 });
 

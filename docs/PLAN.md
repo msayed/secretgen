@@ -179,9 +179,22 @@ export function randomInt(maxExclusive: number): number {
    - Oracle: `ALTER USER … IDENTIFIED BY "…"` with a compliant password
    - Azure Storage-style account key shape (Base64, 64 bytes) for local test fixtures
 
+   As built (M6c, `src/core/generators/enterprise.ts`, escaping in `src/core/snippets.ts`): `machine-key` (two 64-hex
+   keys, 512 bits), `aspnet-signing-key` (32/64 bytes Base64 + opt-in "C# SymmetricSecurityKey" format),
+   `sql-master-key` and `sql-login` (SQL Server policy password; `'` doubled, login in `[…]` with `]` doubled),
+   `oracle-alter-user` (ora12c policy; user quoted, upper-cased when valid unquoted; `"`/CR/LF refused),
+   `azure-storage-test-key`. Login and user names are local inputs only. Statement generators have no Copy as… menu.
+   No official minimum HS256 key size was found in the Microsoft docs; RFC 7518 §3.2 is cited instead.
+
 5. **WiFi guest card**: WPA password + SSID → printable card with QR (`WIFI:T:WPA;S:…;P:…;;`), generated locally.
+   As built: ZXing escaping (`\ ; , " :`), hex-looking values quoted, UTF-8 byte mode, EC level M. QR via
+   `qrcode-generator` 2.0.4 (MIT, zero deps, no DOM/eval; exposes the module matrix so the SVG is one `<path>`,
+   no `style=`), lazy-loaded on the Wi-Fi page only. Print stylesheet shows only the card. Tests decode the QR with
+   `jsqr` (dev only).
 
 6. **Bulk export**: N values (or username + temp-password pairs) → CSV/JSON download, with CSV formula-injection protection.
+   As built: up to 1000 rows; Blob download; cells starting `= + - @` tab CR get a `'` prefix, then RFC 4180
+   quoting and CRLF; a pair's username fills the policy's account input, so each password avoids its own username.
 
 7. **Password strength tester** (zxcvbn-ts, runs locally) for user-typed passwords.
 
@@ -213,6 +226,7 @@ export function randomInt(maxExclusive: number): number {
 | M5.5 | SEO | Unique titles/descriptions (EN, AR), OG/Twitter cards + `og.png`, sitemap with hreflang, robots.txt, JSON-LD, generator explainers | ✅ 2026-12-11 |
 | M6a | Context-safe + formats | `Destination` param (7 contexts, exact entropy, CSV leading rule), per-value "Copy as…" (9 formats, validated custom name), az Key Vault history warning | ✅ 2026-12-11 |
 | M6b | Policy profiles | AD, Entra ID, SQL Server CHECK_POLICY, Oracle (unquoted + 12c verify function), Custom builder; local-only name inputs; per-rule checklist (EN/AR); exact entropy; 10k-sample validator tests | ✅ 2026-12-11 |
+| M6c | Enterprise pack, WiFi card, bulk | machineKey, ASP.NET Core signing key, SQL master key / CREATE LOGIN, Oracle ALTER USER, Azure test key; WiFi QR card + print; CSV/JSON bulk export; bilingual offline 404; AD min-length doc; api-key prefix check |  |
 | M6 | Phase 2 | Context-safe, policies, formats, enterprise pack, WiFi card, bulk |  |
 | M7 | Phase 3 | CLI, key pairs, PQ |  |
 

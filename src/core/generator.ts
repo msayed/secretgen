@@ -12,7 +12,9 @@ export type FormatId =
   | 'appsettings'
   | 'k8s-secret'
   | 'user-secrets'
-  | 'az-keyvault';
+  | 'az-keyvault'
+  /** Opt-in: a C# SymmetricSecurityKey built from a Base64 key. */
+  | 'symmetric-key';
 
 export type ParamValue = string | number | boolean;
 export type Params = Record<string, ParamValue>;
@@ -58,6 +60,12 @@ export type ParamSpec<P extends Params> = { readonly [K in keyof P]: ParamDef };
  */
 export type LocalInputs = Readonly<Record<string, string>>;
 
+export interface DocLink {
+  url: string;
+  /** i18n key of the link text. */
+  labelKey: string;
+}
+
 export interface LocalInputDef {
   id: string;
   /** i18n key of the field label. */
@@ -99,11 +107,16 @@ export interface GeneratorDef<P extends Params = Params> {
   breaksAt?(p: P): string;
   /** i18n key of a short caveat shown under the strength meter. */
   noteKey?: string;
+  /** Its generator page offers a printable guest card with a Wi-Fi QR code for the first value. */
+  wifiCard?: boolean;
   /** Pinned to a first-time visitor's board. */
   defaultOnBoard?: boolean;
   formats?: readonly FormatId[];
-  /** Authoritative source for the format or rule; omitted when there is none (e.g. a custom builder). */
-  docsUrl?: string;
+  /**
+   * Authoritative source for the format or rule; omitted when there is none (e.g. a custom builder). Several
+   * sources, or one whose version matters, are listed with an i18n label each.
+   */
+  docsUrl?: string | readonly DocLink[];
 }
 
 /** Throws RangeError unless every param in `spec` is present in `p` and valid. */

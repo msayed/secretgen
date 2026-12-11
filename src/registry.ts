@@ -3,6 +3,7 @@
 import type { GeneratorDef, Params } from './core/generator';
 import { developerGenerators } from './core/generators/developer';
 import { encryptionGenerators } from './core/generators/encryption';
+import { enterpriseGenerators } from './core/generators/enterprise';
 import { passwordGenerators } from './core/generators/passwords';
 import { policyGenerators } from './core/policies';
 
@@ -14,6 +15,7 @@ export const generators: readonly AnyGenerator[] = [
   ...developerGenerators,
   ...encryptionGenerators,
   ...policyGenerators,
+  ...enterpriseGenerators,
 ];
 
 const byId = new Map<string, AnyGenerator>();

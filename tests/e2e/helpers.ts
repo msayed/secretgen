@@ -62,6 +62,11 @@ export async function expectClean(page: Page, w: Watch): Promise<void> {
   expect(await page.locator('[style]').count()).toBe(0);
 }
 
+/** Waits until the page's keyboard shortcuts are attached: useKey lists each key on <html data-shortcuts>. */
+export async function shortcutsReady(page: Page, ...keys: string[]): Promise<void> {
+  for (const key of keys) await expect(page.locator(`html[data-shortcuts~="${key}"]`)).toHaveCount(1);
+}
+
 /** Fails on serious or critical axe violations. */
 export async function expectAccessible(page: Page): Promise<void> {
   const { default: AxeBuilder } = await import('@axe-core/playwright');

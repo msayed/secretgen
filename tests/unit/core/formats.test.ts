@@ -210,6 +210,8 @@ function nameOf(format: FormatId, snippet: string): string | null {
       return /^\$env:(\S*) = /.exec(snippet)?.[1] ?? null;
     case 'csharp':
       return /^const string @?(\S*) = /.exec(snippet)?.[1] ?? null;
+    case 'symmetric-key':
+      return /^var @?(\S*) = /.exec(snippet)?.[1] ?? null;
     case 'json': {
       const keys = Object.keys(JSON.parse(snippet) as object);
       return keys.length === 1 ? (keys[0] ?? null) : null;

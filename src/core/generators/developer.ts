@@ -131,7 +131,7 @@ const apiKey = defineGenerator<{ prefix: string; length: number }>({
   titleKey: 'generator.api-key.title',
   descriptionKey: 'generator.api-key.description',
   params: {
-    prefix: { kind: 'text', labelKey: 'param.prefix', maxLength: 16, pattern: /^[A-Za-z0-9_-]*$/ },
+    prefix: { kind: 'text', labelKey: 'param.prefix', maxLength: 16, pattern: /^(?!-)[A-Za-z0-9_-]*$/ },
     length: { kind: 'number', labelKey: 'param.length', min: 16, max: 128 },
   },
   defaults: { prefix: 'sk_', length: 32 },

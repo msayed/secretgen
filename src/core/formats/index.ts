@@ -113,9 +113,10 @@ function resolveName(format: FormatId, name: string, custom: string | undefined)
     case 'json':
       if (c !== undefined && !isFreeKey(c)) invalid(format);
       return { key: c ?? name };
-    case 'csharp': {
+    case 'csharp':
+    case 'symmetric-key': {
       if (c !== undefined && !IDENTIFIER.test(c)) invalid(format);
-      const id = c ?? pascal(name);
+      const id = c ?? (format === 'csharp' ? pascal(name) : 'signingKey');
       return { key: CSHARP_KEYWORDS.has(id) ? `@${id}` : id };
     }
     case 'appsettings':
@@ -221,6 +222,9 @@ export function formatValue(format: FormatId, value: string, name: string, custo
       return JSON.stringify({ [key]: value }, null, 2);
     case 'csharp':
       return `const string ${key} = ${csharpVerbatim(value)};`;
+    case 'symmetric-key':
+      // Microsoft.IdentityModel.Tokens.SymmetricSecurityKey(byte[]); the value is Base64.
+      return `var ${key} = new SymmetricSecurityKey(Convert.FromBase64String(${csharpVerbatim(value)}));`;
     case 'powershell':
       return `$env:${key} = ${powershellQuote(value)}`;
     case 'bash':

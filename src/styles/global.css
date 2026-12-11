@@ -55,3 +55,24 @@
     }
   }
 }
+
+/* Printing a generator page prints only its guest card (the Wi-Fi QR card), black on white. */
+@media print {
+  body:has(.print-card) * {
+    visibility: hidden;
+  }
+  body:has(.print-card) .print-card,
+  body:has(.print-card) .print-card * {
+    visibility: visible;
+  }
+  .print-card {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: 100%;
+    border: 2px dashed #000;
+    color: #000;
+    background: #fff;
+    print-color-adjust: exact;
+  }
+}

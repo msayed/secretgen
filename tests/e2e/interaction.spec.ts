@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { t } from '../../src/i18n';
-import { expectClean, watch } from './helpers';
+import { expectClean, shortcutsReady, watch } from './helpers';
 
 test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
 
@@ -50,6 +50,7 @@ test('screen-share mode hides values but copy still copies the real value', asyn
 test('R regenerates all, C copies the focused card, both ignore typing fields', async ({ page }) => {
   await page.goto('./');
   const before = await valueOf(page, 'strong');
+  await shortcutsReady(page, 'r', 'c');
   await page.keyboard.press('r');
   await expect.poll(() => valueOf(page, 'strong')).not.toBe(before);
 
@@ -83,8 +84,10 @@ test('"/" and Ctrl+K focus search; Enter opens the best match; Escape clears', a
 
   await search.fill('jwt');
   const options = page.getByRole('listbox', { name: t('search.label') }).getByRole('option');
-  await expect(options).toHaveCount(1);
+  // JWT secret, and the ASP.NET Core JWT signing key; the generic one ranks first.
+  await expect(options).toHaveCount(2);
   await expect(options.first()).toHaveText(t('generator.jwt-secret.title'));
+  await expect(options.nth(1)).toHaveText(t('generator.aspnet-signing-key.title'));
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/g\/jwt-secret\/$/);
 
