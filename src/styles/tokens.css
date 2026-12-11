@@ -1,0 +1,59 @@
+/*
+ * Design tokens. Components use only these, via Tailwind utilities (bg-surface, text-muted, p-pad, rounded-md…).
+ * `static` keeps every token in the output as a real custom property, so a theme is just another
+ * set of values for the same names (e.g. under [data-theme='…'] in M4).
+ */
+@theme static {
+  /* Color: dark by default. Text pairs are checked for WCAG AA contrast (4.5:1). */
+  --color-bg: #0b0d10;
+  --color-surface: #12161b;
+  --color-surface-raised: #1a2027;
+  --color-border: #2f3944;
+  --color-fg: #e8edf2;
+  --color-muted: #a3afbb;
+  --color-accent: #5eead4;
+  --color-on-accent: #04201c;
+  --color-focus: #7dd3fc;
+  --color-danger: #ff9b92;
+  --color-warning: #fbbf24;
+  --color-success: #86efac;
+
+  /* Strength scale, weakest to strongest. */
+  --color-strength-1: #ff9b92;
+  --color-strength-2: #fdba74;
+  --color-strength-3: #fde047;
+  --color-strength-4: #86efac;
+  --color-strength-5: #5eead4;
+
+  /* Type */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Arabic', sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.35rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.6rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.7rem;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.9rem;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 2.2rem;
+  --text-3xl: 2.25rem;
+  --text-3xl--line-height: 2.7rem;
+
+  /* Spacing: 4px base step plus named layout steps. */
+  --spacing: 0.25rem;
+  --spacing-gutter: 1rem;
+  --spacing-pad: 1rem;
+  --spacing-page: 1.5rem;
+
+  /* Radius */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.875rem;
+
+  /* Motion */
+  --duration-fast: 120ms;
+}

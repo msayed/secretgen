@@ -1,9 +1,11 @@
 ---
+import Board from '../components/Board';
 import Base from '../layouts/Base.astro';
-import Spike from '../components/Spike';
+import { t } from '../i18n';
 ---
 
-<Base title="secretgen">
-  <h1 class="text-2xl">secretgen</h1>
-  <Spike client:load />
+<Base title={`${t('site.name')} — ${t('site.tagline')}`} description={t('meta.boardDescription')}>
+  <h1 class="mb-1 text-2xl font-semibold">{t('board.title')}</h1>
+  <p class="mb-5 text-muted">{t('site.tagline')}</p>
+  <Board client:only="react" />
 </Base>
