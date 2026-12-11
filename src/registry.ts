@@ -4,11 +4,17 @@ import type { GeneratorDef, Params } from './core/generator';
 import { developerGenerators } from './core/generators/developer';
 import { encryptionGenerators } from './core/generators/encryption';
 import { passwordGenerators } from './core/generators/passwords';
+import { policyGenerators } from './core/policies';
 
 /** Type-erased generator, as stored in the registry. */
 export type AnyGenerator = GeneratorDef<Params>;
 
-export const generators: readonly AnyGenerator[] = [...passwordGenerators, ...developerGenerators, ...encryptionGenerators];
+export const generators: readonly AnyGenerator[] = [
+  ...passwordGenerators,
+  ...developerGenerators,
+  ...encryptionGenerators,
+  ...policyGenerators,
+];
 
 const byId = new Map<string, AnyGenerator>();
 for (const g of generators) {

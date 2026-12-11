@@ -52,6 +52,28 @@ export type ParamDef = NumberParam | BooleanParam | SelectParam | TextParam;
 /** One control definition per parameter; drives UI controls, #hash parsing and validation. */
 export type ParamSpec<P extends Params> = { readonly [K in keyof P]: ParamDef };
 
+/**
+ * Text the user types for one generation only, such as an account name a policy must avoid. Held in memory by
+ * the page: never in the URL hash, never in storage.
+ */
+export type LocalInputs = Readonly<Record<string, string>>;
+
+export interface LocalInputDef {
+  id: string;
+  /** i18n key of the field label. */
+  labelKey: string;
+}
+
+/** 'unchecked' when a rule depends on a local input that was left empty. */
+export type RuleState = 'pass' | 'fail' | 'unchecked';
+
+export interface RuleResult {
+  /** i18n key of the rule text. */
+  key: string;
+  vars?: Readonly<Record<string, string | number>>;
+  state: RuleState;
+}
+
 export interface GeneratorDef<P extends Params = Params> {
   /** Kebab-case; also the URL slug. */
   id: string;
@@ -61,9 +83,13 @@ export interface GeneratorDef<P extends Params = Params> {
   params: ParamSpec<P>;
   defaults: P;
   /** Throws RangeError on invalid params. */
-  generate(p: P): string;
+  generate(p: P, local?: LocalInputs): string;
   /** Exact entropy in bits of one generated value, derived from the params. */
-  entropyBits(p: P): number;
+  entropyBits(p: P, local?: LocalInputs): number;
+  /** Fields whose text feeds generate/entropyBits/rules but is never stored. */
+  localInputs?: readonly LocalInputDef[];
+  /** One row per policy rule, evaluated over every shown value. */
+  rules?(values: readonly string[], p: P, local?: LocalInputs): readonly RuleResult[];
   /** A shell command producing the same shape of output, or null. */
   terminal?(p: P): string | null;
   /**
@@ -114,18 +140,24 @@ export function assertParams<P extends Params>(spec: ParamSpec<P>, p: P): void {
  * params against the spec first, so each generator body can assume valid input.
  */
 export function defineGenerator<P extends Params>(def: GeneratorDef<P>): GeneratorDef<P> {
-  const { generate, entropyBits, terminal } = def;
+  const { generate, entropyBits, terminal, rules } = def;
   const wrapped: GeneratorDef<P> = {
     ...def,
-    generate(p) {
+    generate(p, local = {}) {
       assertParams(def.params, p);
-      return generate(p);
+      return generate(p, local);
     },
-    entropyBits(p) {
+    entropyBits(p, local = {}) {
       assertParams(def.params, p);
-      return entropyBits(p);
+      return entropyBits(p, local);
     },
   };
+  if (rules) {
+    wrapped.rules = (values, p, local = {}) => {
+      assertParams(def.params, p);
+      return rules(values, p, local);
+    };
+  }
   if (terminal) {
     wrapped.terminal = (p) => {
       assertParams(def.params, p);
