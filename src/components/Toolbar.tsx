@@ -97,7 +97,7 @@ function AppearanceMenu() {
         {t('appearance.title')}
       </button>
       {open && (
-        <div id={panelId} className="absolute end-0 top-full z-20 mt-1 flex w-64 flex-col gap-4 rounded-lg border border-border bg-surface-raised p-pad shadow-lg">
+        <div id={panelId} className="absolute end-0 top-full z-20 mt-1 flex w-64 flex-col gap-4 rounded-lg border border-border bg-surface-raised p-pad">
           <Choice legend={t('appearance.theme')} name="theme" value={prefs.theme} options={THEMES} prefix="theme" onPick={setTheme} />
           <Choice legend={t('appearance.accent')} name="accent" value={prefs.accent} options={ACCENTS} prefix="accent" onPick={setAccent} />
         </div>
@@ -187,7 +187,7 @@ function Search() {
           }
         }}
       />
-      <div id={listId} role="listbox" aria-label={t('search.label')} hidden={!showList} className="absolute inset-x-0 top-full z-10 mt-1 max-h-80 overflow-auto rounded-md border border-border bg-surface-raised shadow-lg">
+      <div id={listId} role="listbox" aria-label={t('search.label')} hidden={!showList} className="absolute inset-x-0 top-full z-10 mt-1 max-h-80 overflow-auto rounded-md border border-border bg-surface-raised">
         {showList &&
           results.map((g, i) => (
             <a

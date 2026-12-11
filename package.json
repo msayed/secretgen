@@ -21,7 +21,7 @@
   "bugs": {
     "url": "https://github.com/msayed/secretgen/issues"
   },
-  "homepage": "https://github.com/msayed/secretgen#readme",
+  "homepage": "https://secretgen.dev",
   "dependencies": {
     "@astrojs/react": "^7.1.10",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
