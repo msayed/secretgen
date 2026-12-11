@@ -7,6 +7,7 @@ import { generatorHref, useCopy } from '../lib/ui';
 import type { AnyGenerator } from '../registry';
 import { iconButton } from './buttons';
 import { CopyIcon, RefreshIcon } from './icons';
+import FlapText, { changedCells } from './FlapText';
 import ParamControls from './ParamControls';
 import StrengthMeter from './StrengthMeter';
 
@@ -19,6 +20,8 @@ export interface CollectDetail {
 }
 
 const MASK = '••••';
+/** Tiles that may flip per card in one regenerate; beyond this, values simply appear (no jank on 20 × 128 chars). */
+const MAX_FLIPS_PER_CARD = 96;
 
 interface Props {
   gen: AnyGenerator;
@@ -64,6 +67,27 @@ export default function GeneratorCard({ gen, params, count, nonce, masked, onPar
     // `nonce` and `local` are deliberate triggers: a new draw for the same inputs.
   }, [gen, paramsKey, count, nonce, local]);
 
+  // Flip only after an explicit regenerate (this card's button or the board-wide nonce), and never for reduced motion.
+  const flipKey = `${nonce}-${local}`;
+  const seen = useRef<{ flipKey: string; values: string[] }>({ flipKey, values: [] });
+  const regenerated = flipKey !== seen.current.flipKey && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const previous = regenerated ? seen.current.values : undefined;
+  const [, settle] = useState(0);
+  useEffect(() => {
+    seen.current = { flipKey, values: result.ok ? result.values : [] };
+    if (!regenerated) return;
+    // Once the wave has finished, render again without the flip classes (cells go back to plain inline text).
+    const timer = window.setTimeout(() => settle((n) => n + 1), 700);
+    return () => window.clearTimeout(timer);
+  });
+
+  let flipBudget = MAX_FLIPS_PER_CARD;
+  const budgets = (result.ok ? result.values : []).map((v, i) => {
+    const used = Math.min(flipBudget, changedCells(previous?.[i], v));
+    flipBudget -= used;
+    return used;
+  });
+
   const text = result.ok ? result.values.join('\n') : '';
   const latestText = useRef(text);
   latestText.current = text;
@@ -96,7 +120,7 @@ export default function GeneratorCard({ gen, params, count, nonce, masked, onPar
         </div>
       )}
       {reference && gen.docsUrl && (
-        <a href={gen.docsUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-accent underline">
+        <a href={gen.docsUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-accent-fg underline">
           {t('card.docs')}
         </a>
       )}
@@ -108,13 +132,13 @@ export default function GeneratorCard({ gen, params, count, nonce, masked, onPar
       ref={ref}
       tabIndex={-1}
       data-card-id={gen.id}
-      className="relative flex flex-col gap-3 rounded-lg border border-border bg-surface p-pad focus:outline-none focus-within:border-accent"
+      className="relative flex flex-col gap-3 rounded-lg border border-border bg-surface p-pad focus:outline-none focus-within:border-accent-fg"
     >
       <header className="flex items-start justify-between gap-2">
         {handle}
         {heading === 'link' ? (
           <h2 className="min-w-0 flex-1 text-lg font-semibold">
-            <a href={generatorHref(gen.id)} className="hover:text-accent hover:underline" aria-label={t('action.openPage', { title })}>
+            <a href={generatorHref(gen.id)} className="hover:text-accent-fg hover:underline" aria-label={t('action.openPage', { title })}>
               {title}
             </a>
           </h2>
@@ -134,16 +158,28 @@ export default function GeneratorCard({ gen, params, count, nonce, masked, onPar
 
       {result.ok ? (
         <>
-          <ul className="flex flex-col gap-2">
+          <ul
+            className="flex flex-col gap-2"
+            // Browsers add a line break when a triple-click selects a whole block; a copied value must be exact.
+            onCopy={(e) => {
+              const raw = window.getSelection()?.toString() ?? '';
+              const clean = raw.replace(/\r?\n$/, '');
+              if (clean !== raw) {
+                e.clipboardData.setData('text/plain', clean);
+                e.preventDefault();
+              }
+            }}
+          >
             {result.values.map((v, i) => (
               <li key={i} className="flex items-start gap-2">
-                <code
-                  data-testid="value"
-                  dir="ltr"
-                  aria-label={masked ? t('card.valueHidden', { n: i + 1 }) : undefined}
-                  className="min-w-0 flex-1 break-all rounded-md bg-surface-raised px-3 py-2 font-mono text-base"
-                >
-                  {masked ? MASK : v}
+                <code dir="ltr" className="flap-board min-w-0 flex-1 break-all font-mono text-sm sm:text-base">
+                  {/* The value once, as text, for screen readers and tests; hidden values never reach the DOM. */}
+                  <span data-testid="value" className="sr-only select-none">
+                    {masked ? t('card.valueHidden', { n: i + 1 }) : v}
+                  </span>
+                  <span data-testid="tiles" aria-hidden="true">
+                    {masked ? <FlapText value={MASK} flipKey="mask" /> : <FlapText value={v} from={previous?.[i]} maxFlips={budgets[i] ?? 0} flipKey={flipKey} />}
+                  </span>
                 </code>
                 {count > 1 && (
                   <button type="button" className={iconButton} aria-label={t('action.copyValue', { n: i + 1 })} onClick={() => void copy(v)}>

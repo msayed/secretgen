@@ -69,7 +69,7 @@ export default function GeneratorPanel({ id }: { id: string }) {
           </section>
         )}
         {gen.docsUrl && (
-          <a href={gen.docsUrl} target="_blank" rel="noopener noreferrer" className="text-accent underline">
+          <a href={gen.docsUrl} target="_blank" rel="noopener noreferrer" className="text-accent-fg underline">
             {t('card.docs')}
           </a>
         )}

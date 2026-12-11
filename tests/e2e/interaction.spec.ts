@@ -36,15 +36,15 @@ test('screen-share mode hides values but copy still copies the real value', asyn
   const real = await valueOf(page, 'strong');
   await page.getByRole('button', { name: t('mask.toggle') }).click();
   await expect(page.getByRole('button', { name: t('mask.toggle') })).toHaveAttribute('aria-pressed', 'true');
-  await expect(card(page, 'strong').getByTestId('value').first()).toHaveText('••••');
+  await expect(card(page, 'strong').getByTestId('tiles').first()).toHaveText('••••');
   expect(await page.locator('body').innerText()).not.toContain(real);
   await card(page, 'strong').getByRole('button', { name: t('action.copyCard', { title: t('generator.strong.title') }) }).click();
   expect(await clipboard(page)).toBe(real);
 
   await page.reload();
-  await expect(card(page, 'strong').getByTestId('value').first()).toHaveText('••••');
+  await expect(card(page, 'strong').getByTestId('tiles').first()).toHaveText('••••');
   await page.getByRole('button', { name: t('mask.toggle') }).click();
-  await expect(card(page, 'strong').getByTestId('value').first()).not.toHaveText('••••');
+  await expect(card(page, 'strong').getByTestId('tiles').first()).not.toHaveText('••••');
 });
 
 test('R regenerates all, C copies the focused card, both ignore typing fields', async ({ page }) => {
@@ -71,8 +71,11 @@ test('"/" and Ctrl+K focus search; Enter opens the best match; Escape clears', a
   await page.goto('./');
   const search = page.getByRole('combobox', { name: t('search.label') });
   await expect(search).toBeVisible();
-  await page.keyboard.press('/');
-  await expect(search).toBeFocused();
+  // The shortcut listener attaches just after the input renders, so retry the key until it takes.
+  await expect(async () => {
+    await page.keyboard.press('/');
+    await expect(search).toBeFocused({ timeout: 500 });
+  }).toPass();
   await page.keyboard.press('Escape');
   await expect(search).not.toBeFocused();
   await page.keyboard.press('Control+k');

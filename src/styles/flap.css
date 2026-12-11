@@ -1,0 +1,83 @@
+/*
+ * Split-flap values: every character sits in a tile with a seam through the middle.
+ * Classes and CSS only (the CSP forbids style attributes). The motion lives in a no-preference
+ * media query, so reduced-motion users get the tiles without any animation.
+ */
+.flap-board {
+  display: block;
+  /* Values are always left-to-right (dir="ltr"); isolate so a surrounding RTL page cannot reorder - ( . and friends. */
+  direction: ltr;
+  unicode-bidi: isolate;
+  line-height: 1.95;
+  letter-spacing: 0;
+}
+
+.flap-cell {
+  padding-block: 0.28em;
+  padding-inline: 0.2em;
+  margin-inline-end: 0.08em;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-tile);
+  background-image: linear-gradient(
+    to bottom,
+    transparent calc(50% - 0.5px),
+    var(--color-seam) calc(50% - 0.5px),
+    var(--color-seam) calc(50% + 0.5px),
+    transparent calc(50% + 0.5px)
+  );
+  color: var(--color-tile-text);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  white-space: pre;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .flap-board {
+    perspective: 480px;
+  }
+
+  /* Only the cells that are changing become transformable boxes. */
+  .flap-cell.is-flipping {
+    display: inline-block;
+    position: relative;
+    line-height: 1.32;
+    animation: flap-in 240ms ease-out both;
+    animation-delay: calc(130ms + var(--flap-wave, 0ms));
+    transform-origin: 50% 50%;
+  }
+
+  /* The previous character hinges away over the top half. */
+  .flap-cell.is-flipping::before {
+    content: attr(data-from);
+    position: absolute;
+    inset: 0;
+    padding-inline: inherit;
+    border-radius: inherit;
+    background-color: var(--color-tile);
+    background-image: inherit;
+    animation: flap-out 130ms ease-in both;
+    animation-delay: var(--flap-wave, 0ms);
+    transform-origin: 50% 50%;
+    backface-visibility: hidden;
+    pointer-events: none;
+  }
+
+  .flap-cell.is-flipping:nth-child(8n + 2) { --flap-wave: 28ms; }
+  .flap-cell.is-flipping:nth-child(8n + 3) { --flap-wave: 56ms; }
+  .flap-cell.is-flipping:nth-child(8n + 4) { --flap-wave: 84ms; }
+  .flap-cell.is-flipping:nth-child(8n + 5) { --flap-wave: 112ms; }
+  .flap-cell.is-flipping:nth-child(8n + 6) { --flap-wave: 140ms; }
+  .flap-cell.is-flipping:nth-child(8n + 7) { --flap-wave: 168ms; }
+  .flap-cell.is-flipping:nth-child(8n + 8) { --flap-wave: 196ms; }
+}
+
+@keyframes flap-out {
+  from { transform: rotateX(0deg); opacity: 1; }
+  to { transform: rotateX(-88deg); opacity: 0; }
+}
+
+@keyframes flap-in {
+  from { transform: rotateX(88deg); opacity: 0; }
+  70% { transform: rotateX(-6deg); opacity: 1; }
+  to { transform: rotateX(0deg); opacity: 1; }
+}

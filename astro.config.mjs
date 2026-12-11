@@ -22,5 +22,6 @@ export default defineConfig({
       ],
     },
   },
-  vite: { plugins: [tailwindcss()] },
+  // Never inline assets as data: URIs; the CSP has no data: in font-src.
+  vite: { plugins: [tailwindcss()], build: { assetsInlineLimit: 0 } },
 });

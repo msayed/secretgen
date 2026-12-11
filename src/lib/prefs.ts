@@ -7,9 +7,16 @@ import type { BoardEntry } from './board';
 const KEY = 'secretgen:prefs:v1';
 const EVENT = 'secretgen:prefs';
 
+export type Theme = 'system' | 'light' | 'dark';
+export type Accent = 'yellow' | 'blue';
+export const THEMES: readonly Theme[] = ['system', 'light', 'dark'];
+export const ACCENTS: readonly Accent[] = ['yellow', 'blue'];
+
 export interface Prefs {
   /** Screen-share mode: values are drawn as bullets. */
   masked: boolean;
+  theme: Theme;
+  accent: Accent;
   board: BoardEntry[];
 }
 
@@ -47,12 +54,14 @@ export function parsePrefs(raw: string | null): Prefs {
   const obj = typeof data === 'object' && data !== null ? (data as Record<string, unknown>) : {};
   return {
     masked: obj['masked'] === true,
+    theme: THEMES.find((x) => x === obj['theme']) ?? 'system',
+    accent: ACCENTS.find((x) => x === obj['accent']) ?? 'yellow',
     board: 'board' in obj ? sanitizeBoard(obj['board']) : defaultBoard(),
   };
 }
 
 let lastRaw: string | null | undefined;
-let lastPrefs: Prefs = { masked: false, board: [] };
+let lastPrefs: Prefs = { masked: false, theme: 'system', accent: 'yellow', board: [] };
 
 function snapshot(): Prefs {
   const raw = readRaw();
@@ -72,14 +81,22 @@ function subscribe(onChange: () => void): () => void {
   };
 }
 
-const SERVER: Prefs = { masked: false, board: [] };
+const SERVER: Prefs = { masked: false, theme: 'system', accent: 'yellow', board: [] };
 
-export function usePrefs(): { prefs: Prefs; setMasked(masked: boolean): void; setBoard(board: BoardEntry[]): void } {
+export function usePrefs(): {
+  prefs: Prefs;
+  setMasked(masked: boolean): void;
+  setBoard(board: BoardEntry[]): void;
+  setTheme(theme: Theme): void;
+  setAccent(accent: Accent): void;
+} {
   const prefs = useSyncExternalStore(subscribe, snapshot, () => SERVER);
   const save = useCallback((next: Prefs) => writeRaw(JSON.stringify(next)), []);
   return {
     prefs,
     setMasked: (masked) => save({ ...snapshot(), masked }),
     setBoard: (board) => save({ ...snapshot(), board }),
+    setTheme: (theme) => save({ ...snapshot(), theme }),
+    setAccent: (accent) => save({ ...snapshot(), accent }),
   };
 }

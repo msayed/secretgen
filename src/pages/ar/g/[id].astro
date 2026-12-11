@@ -1,0 +1,11 @@
+---
+import GeneratorPage from '../../../views/GeneratorPage.astro';
+import { generators } from '../../../registry';
+
+export function getStaticPaths() {
+  return generators.map((g) => ({ params: { id: g.id }, props: { id: g.id } }));
+}
+const { id } = Astro.props;
+---
+
+<GeneratorPage lang="ar" id={id} />

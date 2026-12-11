@@ -3,7 +3,7 @@ import tseslint from 'typescript-eslint';
 import astro from 'eslint-plugin-astro';
 
 export default tseslint.config(
-  { ignores: ['dist/', '.astro/', 'node_modules/', 'test-results/', 'playwright-report/', '.claude/', '.agents/', '.claude-flow/'] },
+  { ignores: ['public/', 'dist/', '.astro/', 'node_modules/', 'test-results/', 'playwright-report/', '.claude/', '.agents/', '.claude-flow/'] },
   js.configs.recommended,
   ...tseslint.configs.strict,
   ...astro.configs.recommended,

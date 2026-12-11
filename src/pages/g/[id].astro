@@ -1,22 +1,11 @@
 ---
-import GeneratorPanel from '../../components/GeneratorPanel';
-import Base from '../../layouts/Base.astro';
-import { t } from '../../i18n';
-import { generators, getGenerator } from '../../registry';
+import GeneratorPage from '../../views/GeneratorPage.astro';
+import { generators } from '../../registry';
 
 export function getStaticPaths() {
-  return generators.map((g) => ({ params: { id: g.id } }));
+  return generators.map((g) => ({ params: { id: g.id }, props: { id: g.id } }));
 }
-
-const { id } = Astro.params;
-const gen = getGenerator(id);
-const title = t(gen.titleKey);
-const base = import.meta.env.BASE_URL;
+const { id } = Astro.props;
 ---
 
-<Base title={`${title} — ${t('site.name')}`} description={t(gen.descriptionKey)}>
-  <p class="mb-3 text-sm"><a href={base} class="text-accent underline">{t('nav.backToBoard')}</a></p>
-  <h1 class="mb-1 text-2xl font-semibold">{title}</h1>
-  <p class="mb-5 max-w-prose text-muted">{t(gen.descriptionKey)}</p>
-  <GeneratorPanel client:only="react" id={gen.id} />
-</Base>
+<GeneratorPage lang="en" id={id} />

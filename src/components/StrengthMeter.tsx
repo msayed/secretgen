@@ -1,6 +1,6 @@
 import { meterPercent, strengthLevel } from '../core/strength';
 import type { StrengthLevel } from '../core/strength';
-import { t } from '../i18n';
+import { formatBits, t } from '../i18n';
 
 const FILL: Record<StrengthLevel, string> = {
   veryWeak: 'text-strength-1',
@@ -15,7 +15,7 @@ export default function StrengthMeter({ bits }: { bits: number }) {
   const level = strengthLevel(bits);
   const pct = meterPercent(bits);
   const label = t(`strength.${level}`);
-  const bitsText = t('card.entropy', { bits: bits.toFixed(1) });
+  const bitsText = t('card.entropy', { bits: formatBits(bits) });
   return (
     <div className="flex items-center gap-3 text-sm">
       <div
@@ -28,7 +28,7 @@ export default function StrengthMeter({ bits }: { bits: number }) {
         className="h-2 flex-1 overflow-hidden rounded-sm bg-surface-raised"
       >
         {/* SVG attributes, not a style attribute: the CSP forbids inline styles. */}
-        <svg viewBox="0 0 100 1" preserveAspectRatio="none" className={`block h-full w-full ${FILL[level]}`} aria-hidden="true">
+        <svg viewBox="0 0 100 1" preserveAspectRatio="none" className={`block h-full w-full rtl:-scale-x-100 ${FILL[level]}`} aria-hidden="true">
           <rect width={pct} height="1" fill="currentColor" />
         </svg>
       </div>

@@ -1,0 +1,50 @@
+/*
+ * Themes and accents. Plain (unlayered) CSS, so these always beat the token defaults.
+ * <html data-theme="dark|light" data-accent="yellow|blue"> is set by public/init.js before first paint
+ * and kept in sync by the appearance menu.
+ */
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --color-bg: #e9e7df;
+  --color-surface: #f6f4ee;
+  --color-surface-raised: #ebe8df;
+  --color-border: #bdb8a8;
+  --color-fg: #1b1a16;
+  --color-muted: #4f4b3f;
+  --color-focus: #0a58ca;
+  --color-danger: #b42318;
+  --color-warning: #8a5a00;
+  --color-success: #166534;
+  --color-strength-1: #b42318;
+  --color-strength-2: #c2410c;
+  --color-strength-3: #a16207;
+  --color-strength-4: #15803d;
+  --color-strength-5: #0f766e;
+}
+
+/* Accent: fill, text on the fill, and the accent used as text/border. */
+[data-accent='yellow'] {
+  --color-accent: #ffd23f;
+  --color-on-accent: #1a1400;
+  --color-accent-fg: #ffd23f;
+}
+[data-theme='light'][data-accent='yellow'] {
+  --color-accent: #f5b800;
+  --color-accent-fg: #7a5a00;
+}
+
+[data-accent='blue'] {
+  --color-accent: #7cc4ff;
+  --color-on-accent: #04192b;
+  --color-accent-fg: #7cc4ff;
+}
+[data-theme='light'][data-accent='blue'] {
+  --color-accent: #0b5cad;
+  --color-on-accent: #ffffff;
+  --color-accent-fg: #0b5cad;
+}

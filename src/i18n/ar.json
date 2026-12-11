@@ -156,5 +156,15 @@
   "generator.aes-256-key.when": "مفتاح جديد لتشفير AES-256 مثل AES-GCM. ولّد مفتاحًا لكل غرض واحفظه في خزنة مفاتيح.",
   "generator.hmac-sha256-key.when": "مفتاح لتوقيع الرسائل وخطافات الويب والتحقق منها بخوارزمية HMAC-SHA256.",
   "generator.salt.when": "ملح عشوائي فريد لكل تجزئة كلمة مرور أو اشتقاق مفتاح. ليس سرًّا لكن يجب ألّا يتكرر أبدًا.",
-  "generator.wifi-password.when": "عبارة مرور لجهاز التوجيه أو شبكة الضيوف تبقى سهلة النطق والكتابة."
+  "generator.wifi-password.when": "عبارة مرور لجهاز التوجيه أو شبكة الضيوف تبقى سهلة النطق والكتابة.",
+
+  "appearance.title": "المظهر",
+  "appearance.theme": "السمة",
+  "appearance.accent": "اللون المميّز",
+  "theme.system": "مطابقة النظام",
+  "theme.light": "فاتح",
+  "theme.dark": "داكن",
+  "accent.yellow": "أصفر الإشارة",
+  "accent.blue": "أزرق الفيورد",
+  "lang.switchTo": "English"
 }

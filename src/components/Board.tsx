@@ -92,7 +92,7 @@ export default function Board() {
             return (
               <div
                 key={entry.id}
-                className={overId === entry.id && dragId !== entry.id ? 'rounded-lg outline-2 outline-dashed outline-accent' : undefined}
+                className={overId === entry.id && dragId !== entry.id ? 'rounded-lg outline-2 outline-dashed outline-accent-fg' : undefined}
                 onDragOver={(e) => {
                   if (dragId && e.dataTransfer.types.includes(DRAG_TYPE)) {
                     e.preventDefault();

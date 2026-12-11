@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseParams, serializeParams } from '../../src/core/params';
 import { METER_MAX_BITS, STRENGTH_LEVELS, meterPercent, strengthLevel } from '../../src/core/strength';
-import { t } from '../../src/i18n';
+import { formatBits, langPrefix, t } from '../../src/i18n';
 import {
   MAX_COUNT,
   addEntry,
@@ -12,7 +12,8 @@ import {
   sanitizeBoard,
   updateEntry,
 } from '../../src/lib/board';
-import { searchGenerators } from '../../src/lib/search';
+import { parsePrefs } from '../../src/lib/prefs';
+import { normalize, searchGenerators } from '../../src/lib/search';
 import { generators, getGenerator } from '../../src/registry';
 
 describe('strength', () => {
@@ -136,5 +137,51 @@ describe('search', () => {
   it('requires every word to match and returns nothing otherwise', () => {
     expect(searchGenerators('uuid v7', generators, tr).map((g) => g.id)).toEqual(['uuid-v7']);
     expect(searchGenerators('zzzz', generators, tr)).toEqual([]);
+  });
+});
+
+describe('Arabic-aware search', () => {
+  const ar = (k: string): string => t(k, {}, 'ar');
+
+  it('normalizes hamza, teh marbuta, alef maqsura and diacritics', () => {
+    expect(normalize('أَلْمُفْتَاح')).toBe(normalize('المفتاح'));
+    expect(normalize('كلمة')).toBe(normalize('كلمه'));
+    expect(normalize('إدارة')).toBe(normalize('ادارة'));
+    expect(normalize('على')).toBe(normalize('علي'));
+    expect(normalize('مـفـتـاح')).toBe('مفتاح');
+    expect(normalize('UUID')).toBe('uuid');
+  });
+
+  it('finds Arabic titles with or without the variants', () => {
+    expect(searchGenerators('كلمة مرور', generators, ar).length).toBeGreaterThan(3);
+    expect(searchGenerators('كلمه مرور قويه', generators, ar)[0]?.id).toBe('strong');
+    expect(searchGenerators('مفتاح', generators, ar).map((g) => g.id)).toEqual(expect.arrayContaining(['aes-256-key', 'api-key']));
+    expect(searchGenerators('uuid', generators, ar).map((g) => g.id)).toEqual(['uuid-v4', 'uuid-v7']);
+  });
+});
+
+describe('language helpers', () => {
+  it('translates per language and falls back to the key', () => {
+    expect(t('board.title', {}, 'en')).toBe('Your board');
+    expect(t('board.title', {}, 'ar')).toBe('لوحتك');
+    expect(t('no.such.key', {}, 'ar')).toBe('no.such.key');
+    expect(t('search.noResults', { query: 'x' }, 'ar')).toContain('«x»');
+  });
+
+  it('formats bits in the digits of the language and builds language prefixes', () => {
+    expect(formatBits(104.55, 'en')).toBe('104.6');
+    expect(formatBits(19.93, 'ar')).toMatch(/^[\u0660-\u0669]+\u066B[\u0660-\u0669]$/);
+    expect(langPrefix('en')).toBe('');
+    expect(langPrefix('ar')).toBe('/ar');
+  });
+});
+
+describe('stored preferences', () => {
+  it('defaults theme to system and accent to yellow, and rejects unknown values', () => {
+    expect(parsePrefs(null)).toMatchObject({ masked: false, theme: 'system', accent: 'yellow' });
+    expect(parsePrefs('{"theme":"light","accent":"blue","masked":true}')).toMatchObject({ masked: true, theme: 'light', accent: 'blue' });
+    expect(parsePrefs('{"theme":"neon","accent":"pink"}')).toMatchObject({ theme: 'system', accent: 'yellow' });
+    expect(parsePrefs('not json').board).toEqual(defaultBoard());
+    expect(parsePrefs('{"board":[]}').board).toEqual([]);
   });
 });

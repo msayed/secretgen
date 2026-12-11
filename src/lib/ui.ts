@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { t } from '../i18n';
+import { currentLang, langPrefix, t } from '../i18n';
 
 export const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
 
-export const generatorHref = (id: string): string => `${BASE}/g/${id}/`;
+export const generatorHref = (id: string): string => `${BASE}${langPrefix(currentLang())}/g/${id}/`;
 
 /** Copies text; resolves false if the browser refuses. Never logs the text. */
 export async function copyText(text: string): Promise<boolean> {

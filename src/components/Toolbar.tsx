@@ -1,20 +1,28 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { t } from '../i18n';
+import { currentLang, langPrefix, t } from '../i18n';
+import type { Lang } from '../i18n';
 import { searchGenerators } from '../lib/search';
-import { generatorHref } from '../lib/ui';
-import { isTypingTarget } from '../lib/ui';
-import { usePrefs } from '../lib/prefs';
+import { ACCENTS, THEMES, usePrefs } from '../lib/prefs';
+import { useTheme } from '../lib/theme';
+import { BASE, generatorHref, isTypingTarget } from '../lib/ui';
 import { generators } from '../registry';
 
-/** Header controls: generator search and screen-share mode. */
+/** Header controls: search, screen-share mode, appearance and language. */
 export default function Toolbar() {
+  const { prefs } = usePrefs();
+  useTheme(prefs.theme, prefs.accent);
   return (
     <div className="flex basis-full flex-wrap items-center justify-end gap-3 sm:basis-0 sm:flex-1 sm:flex-nowrap">
       <Search />
       <MaskToggle />
+      <AppearanceMenu />
+      <LanguageLink />
     </div>
   );
 }
+
+const control =
+  'inline-flex min-h-9 items-center gap-2 whitespace-nowrap rounded-md border border-border px-3 text-sm hover:border-accent-fg';
 
 function MaskToggle() {
   const { prefs, setMasked } = usePrefs();
@@ -24,10 +32,91 @@ function MaskToggle() {
       aria-pressed={prefs.masked}
       title={t('mask.hint')}
       onClick={() => setMasked(!prefs.masked)}
-      className="inline-flex min-h-9 items-center gap-2 whitespace-nowrap rounded-md border border-border px-3 text-sm hover:border-accent aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent"
+      className={`${control} aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent`}
     >
       {t('mask.toggle')}
     </button>
+  );
+}
+
+/** Links to the same page in the other language, keeping the settings in the hash. */
+function LanguageLink() {
+  const lang = currentLang();
+  const other: Lang = lang === 'ar' ? 'en' : 'ar';
+  const target = (): string => {
+    const path = window.location.pathname;
+    const arRoot = `${BASE}/ar`;
+    const inAr = path === arRoot || path.startsWith(`${arRoot}/`);
+    const rest = inAr ? path.slice(arRoot.length) : path.slice(BASE.length);
+    return `${BASE}${langPrefix(other)}${rest.startsWith('/') ? rest : `/${rest}`}${window.location.search}${window.location.hash}`;
+  };
+  return (
+    <a
+      href={`${BASE}${langPrefix(other)}/`}
+      lang={other}
+      hrefLang={other}
+      className={control}
+      onClick={(e) => {
+        e.preventDefault();
+        window.location.assign(target());
+      }}
+    >
+      {t('lang.switchTo')}
+    </a>
+  );
+}
+
+function AppearanceMenu() {
+  const { prefs, setTheme, setAccent } = usePrefs();
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const panelId = useId();
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointer = (e: PointerEvent): void => {
+      if (!root.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', onPointer);
+    return () => document.removeEventListener('pointerdown', onPointer);
+  }, [open]);
+
+  return (
+    <div
+      ref={root}
+      className="relative"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && open) {
+          e.stopPropagation();
+          setOpen(false);
+          root.current?.querySelector<HTMLButtonElement>('button[aria-expanded]')?.focus();
+        }
+      }}
+    >
+      <button type="button" className={control} aria-expanded={open} aria-controls={open ? panelId : undefined} onClick={() => setOpen((v) => !v)}>
+        {t('appearance.title')}
+      </button>
+      {open && (
+        <div id={panelId} className="absolute end-0 top-full z-20 mt-1 flex w-64 flex-col gap-4 rounded-lg border border-border bg-surface-raised p-pad shadow-lg">
+          <Choice legend={t('appearance.theme')} name="theme" value={prefs.theme} options={THEMES} prefix="theme" onPick={setTheme} />
+          <Choice legend={t('appearance.accent')} name="accent" value={prefs.accent} options={ACCENTS} prefix="accent" onPick={setAccent} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Choice<T extends string>({ legend, name, value, options, prefix, onPick }: { legend: string; name: string; value: T; options: readonly T[]; prefix: string; onPick(v: T): void }) {
+  return (
+    <fieldset className="flex flex-col gap-1">
+      <legend className="mb-1 text-sm text-muted">{legend}</legend>
+      {options.map((o) => (
+        <label key={o} className="flex min-h-9 items-center gap-2 text-sm">
+          <input type="radio" name={name} className="size-4 accent-accent-fg" checked={value === o} onChange={() => onPick(o)} />
+          {t(`${prefix}.${o}`)}
+        </label>
+      ))}
+    </fieldset>
   );
 }
 

@@ -156,5 +156,15 @@
   "generator.aes-256-key.when": "A fresh key for AES-256 encryption such as AES-GCM. Generate one per purpose and keep it in a key vault.",
   "generator.hmac-sha256-key.when": "A key for signing and verifying webhooks and messages with HMAC-SHA256.",
   "generator.salt.when": "A unique random salt for each password hash or key derivation. It is not secret, but it must never repeat.",
-  "generator.wifi-password.when": "A router or guest-network passphrase that stays easy to read out and type."
+  "generator.wifi-password.when": "A router or guest-network passphrase that stays easy to read out and type.",
+
+  "appearance.title": "Appearance",
+  "appearance.theme": "Theme",
+  "appearance.accent": "Accent color",
+  "theme.system": "Match system",
+  "theme.light": "Light",
+  "theme.dark": "Dark",
+  "accent.yellow": "Signal yellow",
+  "accent.blue": "Fjord blue",
+  "lang.switchTo": "العربية"
 }

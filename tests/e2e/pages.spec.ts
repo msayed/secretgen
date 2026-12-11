@@ -22,19 +22,39 @@ test('board stays accessible at a phone width and without horizontal scroll', as
   expect(overflow).toBeLessThanOrEqual(0);
 });
 
-for (const g of generators) {
-  test(`generator page /g/${g.id} renders, is clean and accessible`, async ({ page }) => {
-    const w = await watch(page);
-    await page.goto(`g/${g.id}/`);
-    await expect(page).toHaveTitle(new RegExp(t(g.titleKey).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-    await expect(page.getByRole('heading', { level: 1, name: t(g.titleKey) })).toBeVisible();
-    const value = page.getByTestId('value').first();
-    await expect(value).toBeVisible();
-    expect((await value.textContent())?.length).toBeGreaterThan(0);
-    await expect(page.getByRole('meter')).toBeVisible();
-    await expectClean(page, w);
-    await expectAccessible(page);
-  });
+for (const lang of ['en', 'ar'] as const) {
+  const root = lang === 'ar' ? 'ar/' : '';
+  const tr = (key: string, vars: Record<string, string | number> = {}): string => t(key, vars, lang);
+
+  if (lang === 'ar') {
+    test('Arabic board is right-to-left, clean and accessible', async ({ page }) => {
+      const w = await watch(page);
+      await page.goto('ar/');
+      await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
+      await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+      await expect(page.getByRole('heading', { level: 1, name: tr('board.title') })).toBeVisible();
+      await expect(page.locator('[data-card-id]').first()).toBeVisible();
+      await expectClean(page, w);
+      await expectAccessible(page);
+    });
+  }
+
+  for (const g of generators) {
+    test(`[${lang}] generator page /${root}g/${g.id} renders, is clean and accessible`, async ({ page }) => {
+      const w = await watch(page);
+      await page.goto(`${root}g/${g.id}/`);
+      await expect(page.locator('html')).toHaveAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+      await expect(page).toHaveTitle(new RegExp(tr(g.titleKey).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+      await expect(page.getByRole('heading', { level: 1, name: tr(g.titleKey) })).toBeVisible();
+      const value = page.getByTestId('value').first();
+      await expect(value).toBeVisible();
+      expect((await value.textContent())?.length).toBeGreaterThan(0);
+      await expect(page.getByRole('meter')).toBeVisible();
+      await expect(page.getByRole('heading', { level: 2, name: tr('page.whenTitle') })).toBeVisible();
+      await expectClean(page, w);
+      await expectAccessible(page);
+    });
+  }
 }
 
 test('the build contains no generated values', async ({ request }) => {

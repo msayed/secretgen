@@ -60,7 +60,7 @@ function Control({ name, def, value, onChange }: { name: string; def: ParamDef; 
   if (def.kind === 'boolean') {
     return (
       <label className="flex min-h-9 items-center gap-2 text-sm" htmlFor={id}>
-        <input id={id} type="checkbox" className="size-5 accent-accent" checked={value === true} onChange={(e) => onChange(e.target.checked)} />
+        <input id={id} type="checkbox" className="size-5 accent-accent-fg" checked={value === true} onChange={(e) => onChange(e.target.checked)} />
         {label}
       </label>
     );

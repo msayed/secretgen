@@ -2,50 +2,60 @@
 import '../styles/global.css';
 import Toolbar from '../components/Toolbar';
 import { t } from '../i18n';
+import type { Lang } from '../i18n';
 
 interface Props {
   title: string;
   description: string;
+  lang: Lang;
+  /** Page path below the language root, e.g. '' or 'g/strong/'. Used for the language links. */
+  path: string;
 }
-const { title, description } = Astro.props;
-const base = import.meta.env.BASE_URL;
+const { title, description, lang, path } = Astro.props;
+const tr = (key: string): string => t(key, {}, lang);
+const base = import.meta.env.BASE_URL; // '/secretgen/'
+const home = `${base}${lang === 'ar' ? 'ar/' : ''}`;
+const alt = (l: Lang): string => new URL(`${base}${l === 'ar' ? 'ar/' : ''}${path}`, Astro.site).href;
 ---
 
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'} data-theme="dark" data-accent="yellow">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="color-scheme" content="dark" />
-    <!-- Empty icon: stops the automatic /favicon.ico request (a 404 console error). -->
-    <link rel="icon" href="data:," />
+    <meta name="color-scheme" content="dark light" />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <link rel="alternate" hreflang="en" href={alt('en')} />
+    <link rel="alternate" hreflang="ar" href={alt('ar')} />
+    <link rel="alternate" hreflang="x-default" href={alt('en')} />
+    <script is:inline src={`${base}init.js`}></script>
     <title>{title}</title>
   </head>
   <body class="min-h-screen bg-bg text-fg">
     <a
       href="#main"
       class="sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-20 focus:rounded-md focus:bg-accent focus:px-3 focus:py-2 focus:text-on-accent"
-      >{t('nav.skip')}</a
+      >{tr('nav.skip')}</a
     >
     <header class="border-b border-border">
       <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-page py-3">
-        <a href={base} class="font-mono text-xl font-semibold text-accent">{t('site.name')}</a>
+        <a href={home} class="text-xl font-extrabold tracking-tight text-accent-fg" dir="ltr">{tr('site.name')}</a>
         <Toolbar client:only="react" />
       </div>
     </header>
     <main id="main" class="mx-auto max-w-7xl px-page py-6">
-      <noscript><p class="mb-4 rounded-md border border-warning p-3 text-warning">{t('noscript.message')}</p></noscript>
+      <noscript><p class="mb-4 rounded-md border border-warning p-3 text-warning">{tr('noscript.message')}</p></noscript>
       <slot />
     </main>
     <footer class="border-t border-border">
       <div class="mx-auto flex max-w-7xl flex-col gap-2 px-page py-4 text-sm text-muted">
-        <p>{t('footer.privacy')}</p>
+        <p>{tr('footer.privacy')}</p>
         <p>
-          <span class="text-fg">{t('shortcuts.title')}:</span>
-          <kbd class="mx-1 rounded-sm border border-border px-1 font-mono">/</kbd> {t('shortcuts.search')},
-          <kbd class="mx-1 rounded-sm border border-border px-1 font-mono">R</kbd> {t('shortcuts.regenerate')},
-          <kbd class="mx-1 rounded-sm border border-border px-1 font-mono">C</kbd> {t('shortcuts.copy')}
+          <span class="text-fg">{tr('shortcuts.title')}:</span>
+          <kbd class="mx-1 rounded-sm border border-border px-1 font-mono">/</kbd> {tr('shortcuts.search')},
+          <kbd class="mx-1 rounded-sm border border-border px-1 font-mono">R</kbd> {tr('shortcuts.regenerate')},
+          <kbd class="mx-1 rounded-sm border border-border px-1 font-mono">C</kbd> {tr('shortcuts.copy')}
         </p>
       </div>
     </footer>

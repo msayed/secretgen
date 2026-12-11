@@ -1,0 +1,15 @@
+---
+import Board from '../components/Board';
+import Base from '../layouts/Base.astro';
+import { t } from '../i18n';
+import type { Lang } from '../i18n';
+
+const { lang } = Astro.props as { lang: Lang };
+const tr = (key: string): string => t(key, {}, lang);
+---
+
+<Base title={`${tr('site.name')} — ${tr('site.tagline')}`} description={tr('meta.boardDescription')} lang={lang} path="">
+  <h1 class="mb-1 text-3xl font-extrabold tracking-tight">{tr('board.title')}</h1>
+  <p class="mb-5 text-muted">{tr('site.tagline')}</p>
+  <Board client:only="react" />
+</Base>

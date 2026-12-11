@@ -1,33 +1,45 @@
 /*
  * Design tokens. Components use only these, via Tailwind utilities (bg-surface, text-muted, p-pad, rounded-md…).
- * `static` keeps every token in the output as a real custom property, so a theme is just another
- * set of values for the same names (e.g. under [data-theme='…'] in M4).
+ * `static` keeps every token in the output as a real custom property. Themes and accents (themes.css)
+ * are other values for the same names.
+ *
+ * Direction: a departure board. Warm black and paper, a signal-yellow accent, and flap tiles that stay dark
+ * in every theme because a real board is dark.
  */
 @theme static {
-  /* Color: dark by default. Text pairs are checked for WCAG AA contrast (4.5:1). */
-  --color-bg: #0b0d10;
-  --color-surface: #12161b;
-  --color-surface-raised: #1a2027;
-  --color-border: #2f3944;
-  --color-fg: #e8edf2;
-  --color-muted: #a3afbb;
-  --color-accent: #5eead4;
-  --color-on-accent: #04201c;
-  --color-focus: #7dd3fc;
+  /* Surfaces and text (dark "concourse" theme; see themes.css for light) */
+  --color-bg: #141310;
+  --color-surface: #1c1b17;
+  --color-surface-raised: #26241f;
+  --color-border: #3d3a31;
+  --color-fg: #f4eedd;
+  --color-muted: #b5ad99;
+
+  /* Accent: `accent` fills controls, `accent-fg` is the accent used as text or a border. */
+  --color-accent: #ffd23f;
+  --color-on-accent: #1a1400;
+  --color-accent-fg: #ffd23f;
+  --color-focus: #8ad0ff;
+
   --color-danger: #ff9b92;
-  --color-warning: #fbbf24;
-  --color-success: #86efac;
+  --color-warning: #ffc857;
+  --color-success: #9be3a6;
+
+  /* Flap tiles: independent of the theme. */
+  --color-tile: #24221c;
+  --color-tile-text: #f4eedd;
+  --color-seam: #0c0b09;
 
   /* Strength scale, weakest to strongest. */
   --color-strength-1: #ff9b92;
-  --color-strength-2: #fdba74;
-  --color-strength-3: #fde047;
-  --color-strength-4: #86efac;
-  --color-strength-5: #5eead4;
+  --color-strength-2: #ffb069;
+  --color-strength-3: #ffd23f;
+  --color-strength-4: #b5e58a;
+  --color-strength-5: #7fe3c8;
 
-  /* Type */
-  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Arabic', sans-serif;
-  --font-mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  /* Type: Cairo covers Latin and Arabic in one family; JetBrains Mono keeps 0/O and l/I/1 apart. */
+  --font-sans: 'Cairo', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Arabic', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
   --text-xs: 0.75rem;
   --text-xs--line-height: 1.1rem;
   --text-sm: 0.875rem;
@@ -49,10 +61,10 @@
   --spacing-pad: 1rem;
   --spacing-page: 1.5rem;
 
-  /* Radius */
-  --radius-sm: 0.25rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.875rem;
+  /* Radius: cards, controls and tiles are different things. */
+  --radius-sm: 0.1875rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
 
   /* Motion */
   --duration-fast: 120ms;

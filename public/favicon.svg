@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>secretgen</title>
+  <style>
+    .tile { fill: #24221c; }
+    .seam { stroke: #0c0b09; }
+    .mark { stroke: #ffd23f; }
+  </style>
+  <rect class="tile" x="4" y="4" width="56" height="56" rx="8"/>
+  <g class="mark" fill="none" stroke-width="6" stroke-linecap="round">
+    <path d="M32 16v32M18.1 24l27.8 16M18.1 40l27.8-16"/>
+  </g>
+  <path class="seam" d="M4 32h56" stroke-width="2.5"/>
+</svg>
