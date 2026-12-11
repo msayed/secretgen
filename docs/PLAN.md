@@ -156,6 +156,19 @@ export function randomInt(maxExclusive: number): number {
    - Custom builder: min/max length, required classes, forbidden chars, max repeated run, must-start-with
    Every preset links to its official doc (`docsUrl`) and has tests. **Verify each rule against current official docs before coding it; don't rely on memory.**
 
+   As built (M6b, `src/core/policies/`), stricter reading wherever a page is ambiguous:
+   | Preset | Rules enforced | Source |
+   |---|---|---|
+   | AD | 3 of 4 groups (the page's own symbol list, no `\`); no sAMAccountName (≥ 3 chars) and no display-name token (≥ 3 chars, split on `, . - _ space # tab`), case-insensitive; length 8–128 (the page names no length: 8 is the minimum it pairs with) | password-must-meet-complexity-requirements |
+   | Entra ID | 8–256; 3 of 4 groups; only the listed characters (space not generated); names/tenant (≥ 4 chars) refused as substrings after `0→o 1→l $→s @→a` (Entra only scores them) | concept-sspr-policy, concept-password-ban-bad |
+   | SQL Server | 8–128; 3 of 4 groups; no `'`; no login name; none of `password admin administrator sa sysadmin` anywhere, any case | password-policy, create-login-transact-sql |
+   | Oracle (no verify function) | ≤ 30 bytes; starts with a letter; only letters, digits, `_ $ #`, so no quoting needed | minimum-requirements-passwords |
+   | Oracle 12c | 8–30; a letter, a digit and a special (ora12c_strong's list, no space); no `"`; no user name or its reverse, no database name, no `oracle`, all as substrings | managing-complexity-passwords |
+   | Custom | min/max length, every chosen group required, forbidden chars, max identical run, first-character class | — |
+   Names typed for these rules are component state only (never hash, board or storage). Values are redrawn whole until
+   compliant; entropy is log₂ of the exact compliant count (automaton/run DP, cross-checked by enumeration and
+   inclusion–exclusion). A policy that would need > 1000 expected draws is refused. Destination intersects each group.
+
 3. **Output formats** (per value, one click):
    `.env` line · JSON · C# `const` · PowerShell `$env:` · bash `export` · `appsettings.json` snippet · Kubernetes Secret YAML (base64) · `dotnet user-secrets set` · `az keyvault secret set` (with a shell-history warning)
 
@@ -199,6 +212,7 @@ export function randomInt(maxExclusive: number): number {
 | M5 | Offline + verify | PWA, `/verify`, CSP e2e green → **v0.1 public** | ✅ 2026-12-11 |
 | M5.5 | SEO | Unique titles/descriptions (EN, AR), OG/Twitter cards + `og.png`, sitemap with hreflang, robots.txt, JSON-LD, generator explainers | ✅ 2026-12-11 |
 | M6a | Context-safe + formats | `Destination` param (7 contexts, exact entropy, CSV leading rule), per-value "Copy as…" (9 formats, validated custom name), az Key Vault history warning | ✅ 2026-12-11 |
+| M6b | Policy profiles | AD, Entra ID, SQL Server CHECK_POLICY, Oracle (unquoted + 12c verify function), Custom builder; local-only name inputs; per-rule checklist (EN/AR); exact entropy; 10k-sample validator tests | ✅ 2026-12-11 |
 | M6 | Phase 2 | Context-safe, policies, formats, enterprise pack, WiFi card, bulk |  |
 | M7 | Phase 3 | CLI, key pairs, PQ |  |
 

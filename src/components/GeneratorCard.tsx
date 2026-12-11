@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { FORMAT_IDS, NAME_MAX, azKeyvaultFileCommand, formatValue, isNameValid, secretName } from '../core/formats';
-import type { Params } from '../core/generator';
+import type { LocalInputDef, LocalInputs, Params, RuleResult } from '../core/generator';
 import { t } from '../i18n';
 import { MAX_COUNT, MIN_COUNT } from '../lib/board';
 import { generatorHref, useCopy } from '../lib/ui';
@@ -55,6 +55,9 @@ export default function GeneratorCard({ gen, params, count, nonce, masked, onPar
   // The command shown with the shell-history warning, fixed when it was copied (the name may change afterwards).
   const [azFile, setAzFile] = useState<string | null>(null);
   const [localName, setLocalName] = useState('');
+  // Names a policy must avoid. Component state only: never in the URL hash, the board or any storage.
+  const [inputs, setInputs] = useState<LocalInputs>({});
+  const inputsKey = JSON.stringify(inputs);
   const customName = nameProp ?? localName;
   const setCustomName = onName ?? setLocalName;
   const { copy, message } = useCopy();
@@ -67,8 +70,8 @@ export default function GeneratorCard({ gen, params, count, nonce, masked, onPar
     try {
       return {
         ok: true as const,
-        values: Array.from({ length: count }, () => gen.generate(params)),
-        bits: gen.entropyBits(params),
+        values: Array.from({ length: count }, () => gen.generate(params, inputs)),
+        bits: gen.entropyBits(params, inputs),
         terminal: gen.terminal?.(params) ?? null,
       };
     } catch (e) {
@@ -76,7 +79,7 @@ export default function GeneratorCard({ gen, params, count, nonce, masked, onPar
       throw e;
     }
     // `nonce` and `local` are deliberate triggers: a new draw for the same inputs.
-  }, [gen, paramsKey, count, nonce, local]);
+  }, [gen, paramsKey, inputsKey, count, nonce, local]);
 
   // Flip only after an explicit regenerate (this card's button or the board-wide nonce), and never for reduced motion.
   const flipKey = `${nonce}-${local}`;
@@ -139,6 +142,7 @@ export default function GeneratorCard({ gen, params, count, nonce, masked, onPar
   const settings = (
     <div className="flex flex-col gap-3 pt-3">
       <ParamControls gen={gen} params={params} onChange={onParams} />
+      {gen.localInputs && <LocalFields defs={gen.localInputs} values={inputs} onChange={setInputs} />}
       <CountField count={count} onCount={onCount} />
       <NameField value={customName} placeholder={name} unsupported={unsupported} allInvalid={unsupported.length === formats.length} onChange={setCustomName} />
       {reference && result.ok && result.terminal && (
@@ -244,6 +248,7 @@ export default function GeneratorCard({ gen, params, count, nonce, masked, onPar
             </div>
           )}
           <StrengthMeter bits={result.bits} />
+          {gen.rules && <RuleChecklist rules={gen.rules(result.values, params, inputs)} />}
           {gen.noteKey && <p className="text-sm text-muted">{t(gen.noteKey)}</p>}
         </>
       ) : (
@@ -266,6 +271,66 @@ export default function GeneratorCard({ gen, params, count, nonce, masked, onPar
         </details>
       )}
     </article>
+  );
+}
+
+/** Text a policy must keep out of the value. Deliberately not a form field the browser remembers. */
+function LocalFields({ defs, values, onChange }: { defs: readonly LocalInputDef[]; values: LocalInputs; onChange(next: LocalInputs): void }) {
+  const id = useId();
+  return (
+    <fieldset className="flex flex-col gap-2 text-sm" aria-describedby={`${id}-hint`}>
+      <legend className="mb-1 font-semibold">{t('input.title')}</legend>
+      {defs.map((d) => (
+        <div key={d.id} className="flex flex-wrap items-center justify-between gap-2">
+          <label htmlFor={`${id}-${d.id}`} className="text-muted">
+            {t(d.labelKey)}
+          </label>
+          <input
+            id={`${id}-${d.id}`}
+            type="text"
+            dir="auto"
+            value={values[d.id] ?? ''}
+            maxLength={64}
+            autoComplete="off"
+            spellCheck={false}
+            data-local-input={d.id}
+            className="min-h-9 w-48 rounded-md border border-border bg-surface-raised px-2 py-1 text-base"
+            onChange={(e) => onChange({ ...values, [d.id]: e.target.value })}
+          />
+        </div>
+      ))}
+      <p id={`${id}-hint`} className="text-muted">
+        {t('input.localHint')}
+      </p>
+    </fieldset>
+  );
+}
+
+const RULE_MARK = { pass: '✓', fail: '✗', unchecked: '–' } as const;
+const RULE_CLASS = { pass: 'text-success', fail: 'text-danger', unchecked: 'text-muted' } as const;
+
+/** One row per policy rule, for every value shown. */
+function RuleChecklist({ rules }: { rules: readonly RuleResult[] }) {
+  const id = useId();
+  return (
+    <div className="text-sm">
+      <p id={id} className="mb-1 font-semibold">
+        {t('rule.title')}
+      </p>
+      <ul aria-labelledby={id} data-testid="rules" className="flex flex-col gap-1">
+        {rules.map((r) => (
+          <li key={r.key} data-rule={r.key} data-state={r.state} className="flex items-start gap-2">
+            <span aria-hidden="true" className={`w-4 shrink-0 text-center font-mono ${RULE_CLASS[r.state]}`}>
+              {RULE_MARK[r.state]}
+            </span>
+            <span className="min-w-0">
+              {t(r.key, r.vars)}
+              <span className={r.state === 'pass' ? 'sr-only' : `ms-1 ${RULE_CLASS[r.state]}`}>({t(`rule.state.${r.state}`)})</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
