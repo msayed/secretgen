@@ -226,7 +226,7 @@ export function randomInt(maxExclusive: number): number {
 | M5.5 | SEO | Unique titles/descriptions (EN, AR), OG/Twitter cards + `og.png`, sitemap with hreflang, robots.txt, JSON-LD, generator explainers | ✅ 2026-12-11 |
 | M6a | Context-safe + formats | `Destination` param (7 contexts, exact entropy, CSV leading rule), per-value "Copy as…" (9 formats, validated custom name), az Key Vault history warning | ✅ 2026-12-11 |
 | M6b | Policy profiles | AD, Entra ID, SQL Server CHECK_POLICY, Oracle (unquoted + 12c verify function), Custom builder; local-only name inputs; per-rule checklist (EN/AR); exact entropy; 10k-sample validator tests | ✅ 2026-12-11 |
-| M6c | Enterprise pack, WiFi card, bulk | machineKey, ASP.NET Core signing key, SQL master key / CREATE LOGIN, Oracle ALTER USER, Azure test key; WiFi QR card + print; CSV/JSON bulk export; bilingual offline 404; AD min-length doc; api-key prefix check |  |
+| M6c | Enterprise pack, WiFi card, bulk | machineKey, ASP.NET Core signing key, SQL master key / CREATE LOGIN, Oracle ALTER USER, Azure test key; WiFi QR card + print; CSV/JSON bulk export; bilingual offline 404; AD min-length doc; api-key prefix check | ✅ 2026-12-11 |
 | M6 | Phase 2 | Context-safe, policies, formats, enterprise pack, WiFi card, bulk |  |
 | M7 | Phase 3 | CLI, key pairs, PQ |  |
 

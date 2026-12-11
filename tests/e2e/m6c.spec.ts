@@ -201,21 +201,40 @@ test.describe('404 and small fixes', () => {
     const expected = 'Failed to load resource: the server responded with a status of 404 (Not Found)';
     expect(w.errors).toEqual([expected]);
     w.errors.length = 0;
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(t('notFound.title', {}, 'en'));
-    await expect(page.getByRole('heading', { level: 2 })).toHaveText(t('notFound.title', {}, 'ar'));
+    await expect(page.getByTestId('not-found-en')).toHaveText(t('notFound.title', {}, 'en'));
+    await expect(page.getByTestId('not-found-ar')).toHaveText(t('notFound.title', {}, 'ar'));
+    await expect(page.locator('[data-card-id]')).toHaveCount(0);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
     await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
     await expectClean(page, w);
     await expectAccessible(page);
   });
 
-  test('offline, an unknown URL shows the cached 404 page and real pages still load', async ({ page, context }) => {
+  test('with the service worker in control, an unknown URL never gets the board, online or offline', async ({ page, context }) => {
     await page.goto('./');
+    await expect(page.locator('[data-card-id]').first()).toBeVisible();
+    // Ready means: this page is controlled, and the precache holds the 404 page. Workbox keys revisioned entries
+    // as "/404.html?__WB_REVISION__=…", hence ignoreSearch.
     await page.evaluate(() => navigator.serviceWorker.ready);
     await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true);
+    await expect.poll(() => page.evaluate(async () => (await caches.match('/404.html', { ignoreSearch: true })) !== undefined)).toBe(true);
+
+    const notFound = async (path: string): Promise<void> => {
+      await page.goto(path);
+      await expect(page.getByTestId('not-found-en')).toHaveText(t('notFound.title', {}, 'en'));
+      await expect(page.getByTestId('not-found-ar')).toHaveText(t('notFound.title', {}, 'ar'));
+      await expect(page.locator('[data-card-id]')).toHaveCount(0);
+    };
+
+    // Online: the worker passes unknown pages to the network, which answers 404.
+    const res = await page.goto('g/online-missing/');
+    expect(res?.status()).toBe(404);
+    await notFound('g/online-missing/');
+
     await context.setOffline(true);
-    await page.goto('ar/g/missing/');
-    await expect(page.getByRole('heading', { level: 2 })).toHaveText(t('notFound.title', {}, 'ar'));
+    await notFound('ar/g/missing/');
+    await notFound('nothing-here');
+    // Real pages still come from the precache.
     await page.goto('g/hex/');
     await expect(page.getByTestId('value').first()).toBeVisible();
   });

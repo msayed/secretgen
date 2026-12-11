@@ -9,12 +9,12 @@ const base = import.meta.env.BASE_URL;
 
 <Base title={`${t('notFound.title', {}, 'en')} — ${t('site.name', {}, 'en')}`} description={t('notFound.description', {}, 'en')} lang="en" path="" noindex>
   <section class="mb-8">
-    <h1 class="mb-2 text-3xl font-extrabold tracking-tight">{t('notFound.title', {}, 'en')}</h1>
+    <h1 data-testid="not-found-en" class="mb-2 text-3xl font-extrabold tracking-tight">{t('notFound.title', {}, 'en')}</h1>
     <p class="mb-3 max-w-prose text-muted">{t('notFound.body', {}, 'en')}</p>
     <a href={base} class="text-accent-fg underline">{t('nav.backToBoard', {}, 'en')}</a>
   </section>
   <section lang="ar" dir="rtl">
-    <h2 class="mb-2 text-3xl font-extrabold tracking-tight">{t('notFound.title', {}, 'ar')}</h2>
+    <h2 data-testid="not-found-ar" class="mb-2 text-3xl font-extrabold tracking-tight">{t('notFound.title', {}, 'ar')}</h2>
     <p class="mb-3 max-w-prose text-muted">{t('notFound.body', {}, 'ar')}</p>
     <a href={`${base}ar/`} class="text-accent-fg underline">{t('nav.backToBoard', {}, 'ar')}</a>
   </section>

@@ -45,6 +45,21 @@ export default defineConfig({
         // The whole build: pages in both languages, scripts, styles, fonts and the favicon.
         // The manifest and its icons are added by the plugin.
         globPatterns: ['**/*.{html,js,css,woff2,svg}'],
+        // Pages not in the precache (unknown URLs) go to the network, so the host's real 404 answers online;
+        // offline, the precached 404 page does. Precached pages are still served from the cache first.
+        // Without this the plugin answers every unknown URL with the board page, online and offline.
+        navigateFallback: null,
+        runtimeCaching: [
+          {
+            urlPattern: ({ request }) => request.mode === 'navigate',
+            handler: 'NetworkOnly',
+            options: { precacheFallback: { fallbackURL: '/404.html' } },
+          },
+        ],
+        // The trailing-slash handler stores 404.html as "404/", a URL nobody requests; keep it as the file it is.
+        manifestTransforms: [
+          async (entries) => ({ manifest: entries.map((e) => (e.url === '404/' ? { ...e, url: '404.html' } : e)), warnings: [] }),
+        ],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true,
