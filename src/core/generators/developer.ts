@@ -1,5 +1,7 @@
 import { DIGITS, LOWER, UPPER, union } from '../charsets';
-import { alphabetEntropyBits, bytesEntropyBits } from '../entropy';
+import { destinationParam, randomString, restrict } from '../contexts';
+import type { ContextId } from '../contexts';
+import { alphabetEntropyBits, bytesEntropyBits, leadingEntropyBits } from '../entropy';
 import { toBase32, toBase64, toBase64Url, toCrockfordInt, toHex } from '../encoding';
 import { defineGenerator } from '../generator';
 import { pick, randomBytes } from '../random';
@@ -104,19 +106,18 @@ const ulidGenerator = defineGenerator<NoParams>({
 
 const NANOID_ALPHABET = `${UPPER}${LOWER}${DIGITS}_-`;
 
-const nanoid = defineGenerator<{ size: number }>({
+const nanoid = defineGenerator<{ size: number; destination: ContextId }>({
   id: 'nanoid',
   category: 'developer',
   titleKey: 'generator.nanoid.title',
   descriptionKey: 'generator.nanoid.description',
-  params: { size: { kind: 'number', labelKey: 'param.size', min: 1, max: 128 } },
-  defaults: { size: 21 },
-  generate: ({ size }) => {
-    let out = '';
-    for (let i = 0; i < size; i++) out += pick(NANOID_ALPHABET);
-    return out;
+  params: { size: { kind: 'number', labelKey: 'param.size', min: 1, max: 128 }, destination: destinationParam },
+  defaults: { size: 21, destination: 'none' },
+  generate: ({ size, destination }) => randomString(size, restrict(NANOID_ALPHABET, destination)),
+  entropyBits: ({ size, destination }) => {
+    const { alphabet, first } = restrict(NANOID_ALPHABET, destination);
+    return leadingEntropyBits(size, alphabet, first);
   },
-  entropyBits: ({ size }) => alphabetEntropyBits(NANOID_ALPHABET.length, size),
   docsUrl: 'https://github.com/ai/nanoid#readme',
 });
 

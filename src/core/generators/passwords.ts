@@ -1,4 +1,6 @@
 import { AMBIGUOUS, DIGITS, LOWER, SYMBOLS, UPPER, exclude, union } from '../charsets';
+import { allowed, destinationParam, randomString, restrict } from '../contexts';
+import type { ContextId } from '../contexts';
 import { alphabetEntropyBits, compliantEntropyBits, wordsEntropyBits } from '../entropy';
 import { defineGenerator } from '../generator';
 import type { NumberParam, ParamDef } from '../generator';
@@ -20,17 +22,24 @@ type Classes = {
   excludeAmbiguous: boolean;
 };
 
-/** The pool and the classes that must each appear at least once. */
-function charset(c: Classes): { alphabet: string; required: string[] } {
+/** Where the value will be used; 'none' keeps the full alphabet. */
+type Destination = { destination: ContextId };
+
+/** The pool, the characters allowed first, and the classes that must each appear at least once. */
+function charset(c: Classes, destination: ContextId): { alphabet: string; first: string; required: string[] } {
   const bad = c.excludeAmbiguous ? AMBIGUOUS : '';
   const required = [
     c.lower ? exclude(LOWER, bad) : '',
     c.upper ? exclude(UPPER, bad) : '',
     c.digits ? exclude(DIGITS, bad) : '',
     c.symbols ? exclude(SYMBOLS, bad) : '',
-  ].filter((s) => s.length > 0);
+  ]
+    .filter((s) => s.length > 0)
+    // A class the destination empties entirely would silently disappear; restrict() throws instead.
+    .map((s) => restrict(s, destination).alphabet);
   if (required.length === 0) throw new RangeError('select at least one character class');
-  return { alphabet: union(...required), required };
+  const { alphabet, first } = restrict(union(...required), destination);
+  return { alphabet, first, required };
 }
 
 function assertFits(length: number, requiredClasses: number): void {
@@ -40,25 +49,25 @@ function assertFits(length: number, requiredClasses: number): void {
 }
 
 /** Regenerates the whole value until every required class is present; never injects characters. */
-export function generatePassword(length: number, classes: Classes): string {
-  const { alphabet, required } = charset(classes);
+export function generatePassword(length: number, classes: Classes, destination: ContextId = 'none'): string {
+  const { alphabet, first, required } = charset(classes, destination);
   assertFits(length, required.length);
   for (;;) {
-    let out = '';
-    for (let i = 0; i < length; i++) out += pick(alphabet);
+    const out = randomString(length, { alphabet, first });
     if (required.every((set) => [...set].some((ch) => out.includes(ch)))) return out;
   }
 }
 
-export function passwordEntropyBits(length: number, classes: Classes): number {
-  const { alphabet, required } = charset(classes);
+export function passwordEntropyBits(length: number, classes: Classes, destination: ContextId = 'none'): number {
+  const { alphabet, first, required } = charset(classes, destination);
   assertFits(length, required.length);
-  return compliantEntropyBits(length, alphabet, required);
+  return compliantEntropyBits(length, alphabet, required, first);
 }
 
 const ALL: Classes = { lower: true, upper: true, digits: true, symbols: true, excludeAmbiguous: false };
 
 type LengthOnly = { length: number };
+type LengthAndDestination = LengthOnly & Destination;
 
 const lengthPreset = (
   id: string,
@@ -68,15 +77,15 @@ const lengthPreset = (
   docsUrl: string | undefined,
   defaultOnBoard = false,
 ) =>
-  defineGenerator<LengthOnly>({
+  defineGenerator<LengthAndDestination>({
     id,
     category: 'password',
     titleKey: `generator.${id}.title`,
     descriptionKey: `generator.${id}.description`,
-    params: { length: lengthParam(min, 128) },
-    defaults: { length: def },
-    generate: (p) => generatePassword(p.length, classes),
-    entropyBits: (p) => passwordEntropyBits(p.length, classes),
+    params: { length: lengthParam(min, 128), destination: destinationParam },
+    defaults: { length: def, destination: 'none' },
+    generate: (p) => generatePassword(p.length, classes, p.destination),
+    entropyBits: (p) => passwordEntropyBits(p.length, classes, p.destination),
     ...(docsUrl ? { docsUrl } : {}),
     ...(defaultOnBoard ? { defaultOnBoard } : {}),
   });
@@ -85,7 +94,7 @@ const strong = lengthPreset('strong', 8, 16, ALL, OWASP_SPECIAL_CHARACTERS, true
 const fortKnox = lengthPreset('fort-knox', 16, 32, ALL, OWASP_SPECIAL_CHARACTERS);
 const noAmbiguous = lengthPreset('no-ambiguous', 8, 20, { ...ALL, excludeAmbiguous: true }, undefined);
 
-type CustomParams = Classes & { length: number };
+type CustomParams = Classes & Destination & { length: number };
 
 const customPassword = defineGenerator<CustomParams>({
   id: 'custom-password',
@@ -99,10 +108,11 @@ const customPassword = defineGenerator<CustomParams>({
     digits: toggle('digits'),
     symbols: toggle('symbols'),
     excludeAmbiguous: toggle('excludeAmbiguous'),
+    destination: destinationParam,
   },
-  defaults: { length: 20, lower: true, upper: true, digits: true, symbols: false, excludeAmbiguous: false },
-  generate: ({ length, ...classes }) => generatePassword(length, classes),
-  entropyBits: ({ length, ...classes }) => passwordEntropyBits(length, classes),
+  defaults: { length: 20, lower: true, upper: true, digits: true, symbols: false, excludeAmbiguous: false, destination: 'none' },
+  generate: ({ length, destination, ...classes }) => generatePassword(length, classes, destination),
+  entropyBits: ({ length, destination, ...classes }) => passwordEntropyBits(length, classes, destination),
 });
 
 // ---------------------------------------------------------------- PIN
@@ -137,7 +147,13 @@ function applyCase(word: string, wordCase: WordCase): string {
   return word;
 }
 
-type PassphraseParams = { words: number; separator: Separator; wordCase: WordCase };
+type PassphraseParams = { words: number; separator: Separator; wordCase: WordCase } & Destination;
+
+/** Words are a–z and '-', allowed in every destination; only the separator can conflict (e.g. a space in a shell). */
+function assertSeparatorAllowed(separator: Separator, destination: ContextId): void {
+  const sep = SEPARATORS[separator];
+  if (allowed(sep, destination) !== sep) throw new RangeError(`the ${separator} separator is not allowed in the ${destination} destination`);
+}
 
 /**
  * Words usable with a separator. A word that contains the separator (EFF has `drop-down`, `felt-tip`,
@@ -164,17 +180,22 @@ const passphrase = defineGenerator<PassphraseParams>({
       optionKeyPrefix: 'option.separator',
     },
     wordCase: { kind: 'select', labelKey: 'param.wordCase', options: CASES, optionKeyPrefix: 'option.wordCase' },
+    destination: destinationParam,
   },
-  defaults: { words: 6, separator: 'hyphen', wordCase: 'lower' },
+  defaults: { words: 6, separator: 'hyphen', wordCase: 'lower', destination: 'none' },
   defaultOnBoard: true,
-  generate: ({ words, separator, wordCase }) => {
+  generate: ({ words, separator, wordCase, destination }) => {
+    assertSeparatorAllowed(separator, destination);
     const chosen: string[] = [];
     const pool = POOLS[separator];
     for (let i = 0; i < words; i++) chosen.push(applyCase(pick(pool), wordCase));
     return chosen.join(SEPARATORS[separator]);
   },
   // Case is fixed by the params and adds no entropy; the pool depends on the separator.
-  entropyBits: ({ words, separator }) => wordsEntropyBits(POOLS[separator].length, words),
+  entropyBits: ({ words, separator, destination }) => {
+    assertSeparatorAllowed(separator, destination);
+    return wordsEntropyBits(POOLS[separator].length, words);
+  },
   breaksAt: ({ separator }) => SEPARATORS[separator],
   docsUrl: 'https://www.eff.org/deeplinks/2016/07/new-wordlists-random-passphrases',
 });

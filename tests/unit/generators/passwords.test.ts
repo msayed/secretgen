@@ -35,14 +35,14 @@ describe.each([
   it('does not repeat values', () => expectAllUnique(samples(gen)));
 
   it('honours length bounds', () => {
-    expect(gen.generate({ length: 128 })).toHaveLength(128);
+    expect(gen.generate({ length: 128, destination: 'none' })).toHaveLength(128);
     expectRejected(gen, { length: 129 }, { length: 3 }, { length: 12.5 });
   });
 });
 
 describe('custom-password', () => {
   const gen = getGenerator('custom-password');
-  const only = { lower: false, upper: false, digits: false, symbols: false, excludeAmbiguous: false };
+  const only = { lower: false, upper: false, digits: false, symbols: false, excludeAmbiguous: false, destination: 'none' };
 
   it('uses only the selected classes and requires each', () => {
     for (const v of samples(gen, { ...only, length: 6, lower: true, digits: true }, 500)) {
@@ -52,7 +52,7 @@ describe('custom-password', () => {
   });
 
   it('allows length equal to the number of required classes, and rejects shorter', () => {
-    const all = { length: 4, lower: true, upper: true, digits: true, symbols: true, excludeAmbiguous: false };
+    const all = { length: 4, lower: true, upper: true, digits: true, symbols: true, excludeAmbiguous: false, destination: 'none' };
     for (const v of samples(gen, all, 200)) {
       expect(v).toHaveLength(4);
       for (const set of [LOWER, UPPER, DIGITS, SYMBOLS]) expect(hasAny(v, set)).toBe(true);
@@ -69,7 +69,7 @@ describe('custom-password', () => {
   });
 
   it('excludes look-alikes from the pool and from the required classes', () => {
-    const p = { length: 12, lower: true, upper: true, digits: true, symbols: true, excludeAmbiguous: true };
+    const p = { length: 12, lower: true, upper: true, digits: true, symbols: true, excludeAmbiguous: true, destination: 'none' };
     for (const v of samples(gen, p, 500)) expect(hasAny(v, AMBIGUOUS)).toBe(false);
     const pool = union(LOWER, UPPER, DIGITS, SYMBOLS).replace(new RegExp(`[${'Il1\\|O0o'}]`, 'g'), '');
     expect(gen.entropyBits(p)).toBeLessThan(12 * Math.log2(pool.length));
@@ -115,7 +115,7 @@ describe('no-ambiguous', () => {
   });
 
   it('has lower entropy than the same-length strong password', () => {
-    expect(gen.entropyBits({ length: 16 })).toBeLessThan(getGenerator('strong').entropyBits({ length: 16 }));
+    expect(gen.entropyBits({ length: 16, destination: 'none' })).toBeLessThan(getGenerator('strong').entropyBits({ length: 16, destination: 'none' }));
   });
 
   it('does not repeat values and rejects bad length', () => {
@@ -156,7 +156,7 @@ describe('passphrase', () => {
   });
 
   it('joins the requested number of list words with the separator', () => {
-    for (const v of samples(gen, { words: 4, separator: 'space', wordCase: 'lower' }, 500)) {
+    for (const v of samples(gen, { words: 4, separator: 'space', wordCase: 'lower', destination: 'none' }, 500)) {
       const words = v.split(' ');
       expect(words).toHaveLength(4);
       for (const w of words) expect(EFF_LARGE_WORDLIST).toContain(w);
@@ -164,29 +164,29 @@ describe('passphrase', () => {
   });
 
   it('applies separator and case options', () => {
-    expect(gen.generate({ words: 5, separator: 'none', wordCase: 'upper' })).toMatch(/^[A-Z-]+$/);
-    expect(gen.generate({ words: 5, separator: 'dot', wordCase: 'lower' }).split('.')).toHaveLength(5);
-    expect(gen.generate({ words: 5, separator: 'underscore', wordCase: 'capitalize' })).toMatch(/^[A-Z]/);
-    for (const v of samples(gen, { words: 4, separator: 'space', wordCase: 'capitalize' }, 100)) {
+    expect(gen.generate({ words: 5, separator: 'none', wordCase: 'upper', destination: 'none' })).toMatch(/^[A-Z-]+$/);
+    expect(gen.generate({ words: 5, separator: 'dot', wordCase: 'lower', destination: 'none' }).split('.')).toHaveLength(5);
+    expect(gen.generate({ words: 5, separator: 'underscore', wordCase: 'capitalize', destination: 'none' })).toMatch(/^[A-Z]/);
+    for (const v of samples(gen, { words: 4, separator: 'space', wordCase: 'capitalize', destination: 'none' }, 100)) {
       for (const w of v.split(' ')) expect(w).toMatch(/^[A-Z]/);
     }
   });
 
   it('reports words * log2(pool size) bits; case never matters', () => {
     expect(gen.entropyBits(gen.defaults)).toBeCloseTo(6 * Math.log2(7772), 6); // hyphen drops 4 words
-    expect(gen.entropyBits({ words: 6, separator: 'hyphen', wordCase: 'upper' })).toBeCloseTo(6 * Math.log2(7772), 6);
-    expect(gen.entropyBits({ words: 4, separator: 'none', wordCase: 'upper' })).toBeCloseTo(4 * Math.log2(7776), 6);
-    expect(gen.entropyBits({ words: 8, separator: 'dot', wordCase: 'lower' })).toBeCloseTo(8 * Math.log2(7776), 6);
+    expect(gen.entropyBits({ words: 6, separator: 'hyphen', wordCase: 'upper', destination: 'none' })).toBeCloseTo(6 * Math.log2(7772), 6);
+    expect(gen.entropyBits({ words: 4, separator: 'none', wordCase: 'upper', destination: 'none' })).toBeCloseTo(4 * Math.log2(7776), 6);
+    expect(gen.entropyBits({ words: 8, separator: 'dot', wordCase: 'lower', destination: 'none' })).toBeCloseTo(8 * Math.log2(7776), 6);
   });
 
   it('never picks a word containing the hyphen separator, so splitting is unambiguous', () => {
     const hyphenated = EFF_LARGE_WORDLIST.filter((w) => w.includes('-'));
     expect(hyphenated).toEqual(['drop-down', 'felt-tip', 't-shirt', 'yo-yo']);
-    for (const v of samples(gen, { words: 8, separator: 'hyphen', wordCase: 'lower' }, 3_000)) {
+    for (const v of samples(gen, { words: 8, separator: 'hyphen', wordCase: 'lower', destination: 'none' }, 3_000)) {
       expect(v).toMatch(/^[a-z]+(-[a-z]+){7}$/);
     }
     // Other separators keep the full list.
-    const joined = samples(gen, { words: 8, separator: 'space', wordCase: 'lower' }, 3_000).join(' ');
+    const joined = samples(gen, { words: 8, separator: 'space', wordCase: 'lower', destination: 'none' }, 3_000).join(' ');
     expect(joined).toMatch(/drop-down|felt-tip|t-shirt|yo-yo/);
   });
 
@@ -196,7 +196,7 @@ describe('passphrase', () => {
     const counts = new Array<number>(EFF_LARGE_WORDLIST.length).fill(0);
     const index = new Map(EFF_LARGE_WORDLIST.map((w, i) => [w, i] as const));
     for (let i = 0; i < 200_000; i++) {
-      const first = gen.generate({ words: 4, separator: 'space', wordCase: 'lower' }).split(' ')[0] ?? '';
+      const first = gen.generate({ words: 4, separator: 'space', wordCase: 'lower', destination: 'none' }).split(' ')[0] ?? '';
       const at = index.get(first);
       if (at === undefined) throw new Error('word not in list');
       counts[at] = (counts[at] ?? 0) + 1;

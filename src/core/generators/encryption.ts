@@ -1,9 +1,11 @@
 import { AMBIGUOUS, DIGITS, LOWER, SYMBOLS, UPPER, exclude, union } from '../charsets';
-import { alphabetEntropyBits, bytesEntropyBits } from '../entropy';
+import { destinationParam, randomString, restrict } from '../contexts';
+import type { ContextId } from '../contexts';
+import { bytesEntropyBits, leadingEntropyBits } from '../entropy';
 import { toBase64, toHex } from '../encoding';
 import { defineGenerator } from '../generator';
 import type { ParamDef } from '../generator';
-import { pick, randomBytes } from '../random';
+import { randomBytes } from '../random';
 
 type KeyEncoding = 'base64' | 'hex';
 
@@ -78,7 +80,7 @@ const WIFI_CHARSETS = {
   printable: PRINTABLE,
 } as const;
 
-type WifiParams = { length: number; charset: keyof typeof WIFI_CHARSETS };
+type WifiParams = { length: number; charset: keyof typeof WIFI_CHARSETS; destination: ContextId };
 
 /** WPA2-Personal / WPA3-Personal ASCII passphrase, 8 to 63 characters. */
 const wifiPassword = defineGenerator<WifiParams>({
@@ -94,15 +96,14 @@ const wifiPassword = defineGenerator<WifiParams>({
       options: Object.keys(WIFI_CHARSETS),
       optionKeyPrefix: 'option.charset',
     },
+    destination: destinationParam,
   },
-  defaults: { length: 20, charset: 'safe' },
-  generate: ({ length, charset }) => {
-    const alphabet = WIFI_CHARSETS[charset];
-    let out = '';
-    for (let i = 0; i < length; i++) out += pick(alphabet);
-    return out;
+  defaults: { length: 20, charset: 'safe', destination: 'none' },
+  generate: ({ length, charset, destination }) => randomString(length, restrict(WIFI_CHARSETS[charset], destination)),
+  entropyBits: ({ length, charset, destination }) => {
+    const { alphabet, first } = restrict(WIFI_CHARSETS[charset], destination);
+    return leadingEntropyBits(length, alphabet, first);
   },
-  entropyBits: ({ length, charset }) => alphabetEntropyBits(WIFI_CHARSETS[charset].length, length),
   docsUrl: 'https://man.netbsd.org/hostapd.conf.5',
 });
 

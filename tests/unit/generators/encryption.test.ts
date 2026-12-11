@@ -92,7 +92,7 @@ describe('wifi-password', () => {
   });
 
   it('adds symbols (still without look-alikes) on request', () => {
-    const p = { length: 63, charset: 'symbols' };
+    const p = { length: 63, charset: 'symbols', destination: 'none' };
     for (const v of samples(gen, p, 300)) {
       expect(v).toMatch(/^[\x21-\x7e]{63}$/);
       expect(v).not.toMatch(/[Il1|O0o]/);
@@ -101,7 +101,7 @@ describe('wifi-password', () => {
   });
 
   it('allows the full printable range, including space, as an option', () => {
-    const p = { length: 63, charset: 'printable' };
+    const p = { length: 63, charset: 'printable', destination: 'none' };
     const joined = samples(gen, p, 500).join('');
     expect(joined).toMatch(/^[\x20-\x7e]+$/);
     expect(joined).toContain(' ');
@@ -110,9 +110,9 @@ describe('wifi-password', () => {
   });
 
   it('honours the 8 to 63 length range, does not repeat, is uniform', () => {
-    expect(gen.generate({ length: 8, charset: 'safe' })).toHaveLength(8);
+    expect(gen.generate({ length: 8, charset: 'safe', destination: 'none' })).toHaveLength(8);
     expectRejected(gen, { length: 7 }, { length: 64 }, { charset: 'emoji' });
     expectAllUnique(samples(gen));
-    expect(uniformityP(samples(gen, { length: 63, charset: 'safe' }, 1_000).join(''), SAFE)).toBeGreaterThan(0.0001);
+    expect(uniformityP(samples(gen, { length: 63, charset: 'safe', destination: 'none' }, 1_000).join(''), SAFE)).toBeGreaterThan(0.0001);
   });
 });

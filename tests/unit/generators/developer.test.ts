@@ -137,18 +137,18 @@ describe('nanoid', () => {
 
   it('reports size * 6 bits and does not repeat', () => {
     expect(gen.entropyBits(gen.defaults)).toBe(126);
-    expect(gen.entropyBits({ size: 1 })).toBe(6);
+    expect(gen.entropyBits({ size: 1, destination: 'none' })).toBe(6);
     expectAllUnique(samples(gen));
   });
 
   it('uses all 64 symbols uniformly', () => {
-    const chars = samples(gen, { size: 100 }, 1_000).join('');
+    const chars = samples(gen, { size: 100, destination: 'none' }, 1_000).join('');
     expect(uniformityP(chars, ALPHABET)).toBeGreaterThan(P_MIN);
   });
 
   it('honours size bounds', () => {
-    expect(gen.generate({ size: 1 })).toHaveLength(1);
-    expect(gen.generate({ size: 128 })).toHaveLength(128);
+    expect(gen.generate({ size: 1, destination: 'none' })).toHaveLength(1);
+    expect(gen.generate({ size: 128, destination: 'none' })).toHaveLength(128);
     expectRejected(gen, { size: 0 }, { size: 129 }, { size: 2.5 });
   });
 });

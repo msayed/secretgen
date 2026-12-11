@@ -142,7 +142,7 @@ export function randomInt(maxExclusive: number): number {
    | SQL/ADO.NET connection string | `; = ' " { }` |
    | XML / web.config / app.config | `& < > " '` |
    | JSON | `" \` |
-   | Shell (bash/PowerShell) | `$ \` " ' \ ! space ; & \|` |
+   | Shell (bash/PowerShell), safe even unquoted | `$ \` " ' \ ! space ; & \| * ? < > ( ) # ~ { } [ ] @ ,`, and no leading `-` (`@` and `,` are PowerShell splatting/array syntax; a leading `-` is read as an option, and PowerShell splits `-k:x` at the colon. Found by running unquoted values through a real `pwsh`) |
    | URL / query string | non-unreserved chars (or percent-encode output) |
    | `.env` files | `# " ' $ space \` |
    | CSV/Excel export | no leading `= + - @` (formula injection) |
@@ -198,6 +198,7 @@ export function randomInt(maxExclusive: number): number {
 | M4 | i18n + themes + design | AR/EN, RTL, split-flap, themes | ✅ 2026-12-11 |
 | M5 | Offline + verify | PWA, `/verify`, CSP e2e green → **v0.1 public** | ✅ 2026-12-11 |
 | M5.5 | SEO | Unique titles/descriptions (EN, AR), OG/Twitter cards + `og.png`, sitemap with hreflang, robots.txt, JSON-LD, generator explainers | ✅ 2026-12-11 |
+| M6a | Context-safe + formats | `Destination` param (7 contexts, exact entropy, CSV leading rule), per-value "Copy as…" (9 formats), az Key Vault history warning | ✅ 2026-12-11 |
 | M6 | Phase 2 | Context-safe, policies, formats, enterprise pack, WiFi card, bulk |  |
 | M7 | Phase 3 | CLI, key pairs, PQ |  |
 

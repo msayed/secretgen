@@ -53,7 +53,7 @@ describe('hash params', () => {
   const gen = getGenerator('wifi-password');
 
   it('round-trips and only writes values that differ from defaults', () => {
-    const p = { length: 30, charset: 'symbols' };
+    const p = { length: 30, charset: 'symbols', destination: 'none' };
     const s = serializeParams(gen.params, p, gen.defaults);
     expect(s).toBe('length=30&charset=symbols');
     expect(parseParams(gen.params, gen.defaults, `#${s}`)).toEqual(p);
