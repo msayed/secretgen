@@ -193,7 +193,7 @@ export function randomInt(maxExclusive: number): number {
 |---|---|---|---|
 | M0 | Repo + tooling | Astro/TS/Tailwind/Vitest/Playwright/ESLint configured, CI green, deploys an empty page to Pages |  |
 | M1 | Core | `core/` complete with tests (random, charsets, entropy, encoding) | ✅ 2026-12-11 |
-| M2 | Generators | Phase 1 generators in registry, all tested |  |
+| M2 | Generators | Phase 1 generators in registry, all tested || ✅ 2026-12-11 |
 | M3 | UI | Board, generator pages, search, keyboard, screen-share mode |  |
 | M4 | i18n + themes + design | AR/EN, RTL, split-flap, themes |  |
 | M5 | Offline + verify | PWA, `/verify`, CSP e2e green → **v0.1 public** |  |
