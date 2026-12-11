@@ -56,3 +56,13 @@ export async function expectClean(page: Page, w: Watch): Promise<void> {
   // Inline style attributes cannot be hashed under this CSP; none may exist.
   expect(await page.locator('[style]').count()).toBe(0);
 }
+
+/** Fails on serious or critical axe violations. */
+export async function expectAccessible(page: Page): Promise<void> {
+  const { default: AxeBuilder } = await import('@axe-core/playwright');
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  const bad = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+  expect(
+    bad.map((v) => `${v.impact} ${v.id}: ${v.help} -> ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`),
+  ).toEqual([]);
+}
