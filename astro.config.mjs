@@ -1,4 +1,5 @@
 import { defineConfig } from 'astro/config';
+import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
@@ -6,5 +7,20 @@ export default defineConfig({
   base: '/secretgen',
   trailingSlash: 'always',
   build: { inlineStylesheets: 'never' },
+  integrations: [react()],
+  security: {
+    // Hash-based CSP emitted as a <meta> per page (PLAN.md §7, M3 notes). `script-src` and
+    // `style-src` come from Astro with hashes; the rest mirrors PLAN.md §2.6.
+    csp: {
+      directives: [
+        "default-src 'self'",
+        "img-src 'self' data:",
+        "connect-src 'self'",
+        "object-src 'none'",
+        "base-uri 'none'",
+        "form-action 'none'",
+      ],
+    },
+  },
   vite: { plugins: [tailwindcss()] },
 });

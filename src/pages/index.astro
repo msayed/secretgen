@@ -1,19 +1,9 @@
 ---
-import '../styles/global.css';
+import Base from '../layouts/Base.astro';
+import Spike from '../components/Spike';
 ---
 
-<!doctype html>
-<html lang="en" dir="ltr">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta
-      http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
-    />
-    <title>secretgen</title>
-  </head>
-  <body class="min-h-screen bg-neutral-950 text-neutral-100 grid place-items-center font-mono">
-    <h1 class="text-2xl">secretgen</h1>
-  </body>
-</html>
+<Base title="secretgen">
+  <h1 class="text-2xl">secretgen</h1>
+  <Spike client:load />
+</Base>
