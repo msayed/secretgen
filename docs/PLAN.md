@@ -198,7 +198,7 @@ export function randomInt(maxExclusive: number): number {
 | M4 | i18n + themes + design | AR/EN, RTL, split-flap, themes | ✅ 2026-12-11 |
 | M5 | Offline + verify | PWA, `/verify`, CSP e2e green → **v0.1 public** | ✅ 2026-12-11 |
 | M5.5 | SEO | Unique titles/descriptions (EN, AR), OG/Twitter cards + `og.png`, sitemap with hreflang, robots.txt, JSON-LD, generator explainers | ✅ 2026-12-11 |
-| M6a | Context-safe + formats | `Destination` param (7 contexts, exact entropy, CSV leading rule), per-value "Copy as…" (9 formats), az Key Vault history warning | ✅ 2026-12-11 |
+| M6a | Context-safe + formats | `Destination` param (7 contexts, exact entropy, CSV leading rule), per-value "Copy as…" (9 formats, validated custom name), az Key Vault history warning | ✅ 2026-12-11 |
 | M6 | Phase 2 | Context-safe, policies, formats, enterprise pack, WiFi card, bulk |  |
 | M7 | Phase 3 | CLI, key pairs, PQ |  |
 
