@@ -44,11 +44,11 @@ Build output (`dist/`):
 
 ```bash
 # Inline scripts (scripts without src=)
-grep -rPl '<script(?![^>]*\bsrc=)[^>]*>' dist --include='*.html'
+LC_ALL=C.UTF-8 grep -rPl '<script(?![^>]*\bsrc=)[^>]*>' dist --include='*.html'
 # Inline styles
-grep -rPl '<style[\s>]|\sstyle="' dist --include='*.html'
+LC_ALL=C.UTF-8 grep -rPl '<style[\s>]|\sstyle="' dist --include='*.html'
 # Resources loaded from another origin (plain <a href> doc links are fine)
-grep -rPo '(src|srcset)="https?://[^"]+"|<link[^>]+href="https?://[^"]+"' dist --include='*.html'
+LC_ALL=C.UTF-8 grep -rPo '(src|srcset)="https?://[^"]+"|<link[^>]+href="https?://[^"]+"' dist --include='*.html'
 # CSP meta present on every page
 for f in $(find dist -name '*.html'); do grep -qi 'http-equiv="Content-Security-Policy"' "$f" || echo "missing CSP: $f"; done
 ```
