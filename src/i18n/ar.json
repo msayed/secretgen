@@ -73,7 +73,7 @@
   "generator.salt.title": "ملح (Salt)",
   "generator.salt.description": "ملح عشوائي بحجم ١٢٨ بت على الأقل لتجزئة كلمات المرور أو اشتقاق المفاتيح.",
   "generator.wifi-password.title": "كلمة مرور Wi-Fi",
-  "generator.wifi-password.description": "عبارة مرور WPA2/WPA3 من ٨ إلى ٦٣ حرفًا. لا تحتوي افتراضيًا على مسافات أو أحرف متشابهة، فيسهل نطقها وكتابتها.",
+  "generator.wifi-password.description": "عبارة مرور WPA2/WPA3 من ٨ إلى ٦٣ حرفًا. تستخدم افتراضيًا الحروف والأرقام فقط، دون مسافات أو أحرف متشابهة، فيسهل نطقها وكتابتها.",
   "param.charset": "الأحرف",
   "option.charset.safe": "أحرف وأرقام دون أحرف متشابهة",
   "option.charset.symbols": "أحرف وأرقام ورموز دون أحرف متشابهة",

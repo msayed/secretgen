@@ -25,10 +25,13 @@
   --color-warning: #ffc857;
   --color-success: #9be3a6;
 
-  /* Flap tiles: independent of the theme. */
-  --color-tile: #24221c;
-  --color-tile-text: #f4eedd;
-  --color-seam: #0c0b09;
+  /*
+   * Flap tiles. On the dark card (#1c1b17) a tile must stand out, so it is a lighter warm grey:
+   * 3.4:1 against the card, 4.9:1 for its text, 3.6:1 for the seam. The light theme flips them back to dark.
+   */
+  --color-tile: #736e5f;
+  --color-tile-text: #fffaf0;
+  --color-seam: #14130f;
 
   /* Strength scale, weakest to strongest. */
   --color-strength-1: #ff9b92;

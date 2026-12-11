@@ -81,6 +81,7 @@ export default function GeneratorCard({ gen, params, count, nonce, masked, onPar
     return () => window.clearTimeout(timer);
   });
 
+  const breakChars = result.ok ? gen.breaksAt?.(params) || undefined : undefined;
   let flipBudget = MAX_FLIPS_PER_CARD;
   const budgets = (result.ok ? result.values : []).map((v, i) => {
     const used = Math.min(flipBudget, changedCells(previous?.[i], v));
@@ -172,13 +173,13 @@ export default function GeneratorCard({ gen, params, count, nonce, masked, onPar
           >
             {result.values.map((v, i) => (
               <li key={i} className="flex items-start gap-2">
-                <code dir="ltr" className="flap-board min-w-0 flex-1 break-all font-mono text-sm sm:text-base">
+                <code dir="ltr" className={`flap-board min-w-0 flex-1 font-mono text-sm sm:text-base ${breakChars ? '' : 'break-all'}`}>
                   {/* The value once, as text, for screen readers and tests; hidden values never reach the DOM. */}
                   <span data-testid="value" className="sr-only select-none">
                     {masked ? t('card.valueHidden', { n: i + 1 }) : v}
                   </span>
                   <span data-testid="tiles" aria-hidden="true">
-                    {masked ? <FlapText value={MASK} flipKey="mask" /> : <FlapText value={v} from={previous?.[i]} maxFlips={budgets[i] ?? 0} flipKey={flipKey} />}
+                    {masked ? <FlapText value={MASK} flipKey="mask" /> : <FlapText value={v} from={previous?.[i]} maxFlips={budgets[i] ?? 0} breaksAt={breakChars} flipKey={flipKey} />}
                   </span>
                 </code>
                 {count > 1 && (

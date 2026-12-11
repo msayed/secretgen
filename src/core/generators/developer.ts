@@ -57,6 +57,7 @@ const uuidV4Generator = defineGenerator<NoParams>({
   defaultOnBoard: true,
   generate: () => uuidV4(),
   entropyBits: () => 122,
+  breaksAt: () => '-',
   docsUrl: `${RFC_9562}#name-uuid-version-4`,
 });
 
@@ -70,6 +71,7 @@ const uuidV7Generator = defineGenerator<NoParams>({
   generate: () => uuidV7(),
   // The 48-bit timestamp is public; 74 bits are random.
   entropyBits: () => 74,
+  breaksAt: () => '-',
   docsUrl: `${RFC_9562}#name-uuid-version-7`,
 });
 

@@ -73,7 +73,7 @@
   "generator.salt.title": "Salt",
   "generator.salt.description": "A random salt of at least 128 bits for password hashing or key derivation.",
   "generator.wifi-password.title": "Wi-Fi password",
-  "generator.wifi-password.description": "A WPA2/WPA3 passphrase of 8 to 63 characters. By default it has no spaces or look-alike characters, so it is easy to read out and type.",
+  "generator.wifi-password.description": "A WPA2/WPA3 passphrase of 8 to 63 characters. By default it uses letters and digits only, with no spaces or look-alike characters, so it is easy to read out and type.",
   "param.charset": "Characters",
   "option.charset.safe": "Letters and digits, no look-alikes",
   "option.charset.symbols": "Letters, digits and symbols, no look-alikes",

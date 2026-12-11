@@ -12,6 +12,13 @@
   letter-spacing: 0;
 }
 
+.flap-word {
+  /* A segment (word, UUID group) never splits; only a segment longer than the line wraps inside itself. */
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
 .flap-cell {
   padding-block: 0.28em;
   padding-inline: 0.2em;

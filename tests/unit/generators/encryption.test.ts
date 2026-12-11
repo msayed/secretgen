@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { fromBase64, fromHex } from '../../../src/core/encoding';
+import { t } from '../../../src/i18n';
 import { getGenerator } from '../../../src/registry';
 import { chiSquarePValue, uniformChiSquare } from '../helpers/chisq';
 import { expectAllUnique, expectRejected, samples } from '../helpers/generator-contract';
@@ -76,6 +77,18 @@ describe('wifi-password', () => {
     for (const v of samples(gen)) expect(v).toMatch(/^[A-HJ-NP-Za-km-z2-9]{20}$/);
     expect(gen.entropyBits(gen.defaults)).toBeCloseTo(20 * Math.log2(SAFE.length), 6);
     expect(SAFE).toHaveLength(56);
+  });
+
+  it('defaults match the description: letters and digits only, no spaces, no look-alikes, no symbols', () => {
+    expect(gen.defaults).toMatchObject({ charset: 'safe' });
+    const description = t(gen.descriptionKey, {}, 'en');
+    expect(description).toContain('letters and digits only');
+    expect(description).toContain('no spaces or look-alike characters');
+    expect(t('option.charset.safe', {}, 'en')).toBe('Letters and digits, no look-alikes');
+    for (const v of samples(gen, gen.defaults, 400)) {
+      expect(v).toMatch(/^[A-Za-z0-9]+$/);
+      expect(v).not.toMatch(/[Il1|O0o ]/);
+    }
   });
 
   it('adds symbols (still without look-alikes) on request', () => {

@@ -1,4 +1,6 @@
+import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { segments } from '../../src/components/FlapText';
 import { parseParams, serializeParams } from '../../src/core/params';
 import { METER_MAX_BITS, STRENGTH_LEVELS, meterPercent, strengthLevel } from '../../src/core/strength';
 import { formatBits, langPrefix, t } from '../../src/i18n';
@@ -183,5 +185,52 @@ describe('stored preferences', () => {
     expect(parsePrefs('{"theme":"neon","accent":"pink"}')).toMatchObject({ theme: 'system', accent: 'yellow' });
     expect(parsePrefs('not json').board).toEqual(defaultBoard());
     expect(parsePrefs('{"board":[]}').board).toEqual([]);
+  });
+});
+
+describe('entropy number format (single helper)', () => {
+  it('uses one decimal separator and one digit set per language, whatever the value', () => {
+    for (const bits of [19.93, 77.5, 104.55, 122, 154.6, 256]) {
+      expect(formatBits(bits, 'ar')).toMatch(/^[\u0660-\u0669]+\u066B[\u0660-\u0669]$/);
+      expect(formatBits(bits, 'en')).toMatch(/^\d+\.\d$/);
+    }
+    expect(formatBits(104.55, 'ar')).toBe('١٠٤٫٦');
+    expect(formatBits(154.6, 'ar')).toBe('١٥٤٫٦');
+  });
+
+  it('is the only place that formats numbers in the UI', () => {
+    const src = readdirSync(new URL('../../src', import.meta.url), { recursive: true, encoding: 'utf8' }).filter((f) => /\.(tsx?|astro)$/.test(f));
+    for (const f of src) {
+      const text = readFileSync(new URL(`../../src/${f}`, import.meta.url), 'utf8');
+      if (f.replace(/\\/g, '/') === 'i18n/index.ts') continue;
+      expect(text, f).not.toMatch(/toFixed|toLocaleString|Intl\.NumberFormat/);
+    }
+  });
+});
+
+describe('separator-aware wrapping', () => {
+  const cells = (s: string): string[] => [...s];
+
+  it('splits after each break character and keeps the text between them together', () => {
+    expect(segments(cells('ab-cd-e'), '-').map((s) => s.join(''))).toEqual(['ab-', 'cd-', 'e']);
+    expect(segments(cells('ab--c'), '-').map((s) => s.join(''))).toEqual(['ab-', '-', 'c']);
+    expect(segments(cells('nobreaks'), '-').map((s) => s.join(''))).toEqual(['nobreaks']);
+    expect(segments(cells('a b'), ' ').map((s) => s.join(''))).toEqual(['a ', 'b']);
+    expect(segments([], '-')).toEqual([]);
+  });
+
+  it('segments always rejoin to the exact value', () => {
+    for (const g of generators.filter((x) => x.breaksAt)) {
+      const v = g.generate(g.defaults);
+      expect(segments(cells(v), g.breaksAt?.(g.defaults) ?? '').flat().join('')).toBe(v);
+    }
+  });
+
+  it('only separator-based generators declare breaks; the rest wrap anywhere', () => {
+    const declared = generators.filter((g) => g.breaksAt && g.breaksAt(g.defaults)).map((g) => g.id);
+    expect(declared.sort()).toEqual(['memorable', 'passphrase', 'uuid-v4', 'uuid-v7']);
+    const passphrase = getGenerator('passphrase');
+    expect(passphrase.breaksAt?.({ ...passphrase.defaults, separator: 'none' })).toBe('');
+    expect(passphrase.breaksAt?.({ ...passphrase.defaults, separator: 'dot' })).toBe('.');
   });
 });

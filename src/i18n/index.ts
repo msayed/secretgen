@@ -19,9 +19,12 @@ export function t(key: string, vars: Record<string, string | number> = {}, lang:
   return text.replace(/\{(\w+)\}/g, (m, name: string) => (name in vars ? String(vars[name]) : m));
 }
 
-/** Bits with one decimal, in the digits of the page language. */
+// Explicit numbering systems, so every entropy value looks the same whatever the browser's regional defaults.
+const NUMBER_LOCALES: Record<Lang, string> = { en: 'en-US-u-nu-latn', ar: 'ar-EG-u-nu-arab' };
+
+/** The one place numbers are formatted: entropy values everywhere (board, generator page, meter text) go through here. */
 export function formatBits(bits: number, lang: Lang = currentLang()): string {
-  return new Intl.NumberFormat(lang === 'ar' ? 'ar-EG' : 'en', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(bits);
+  return new Intl.NumberFormat(NUMBER_LOCALES[lang], { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(bits);
 }
 
 /** Path prefix of a language: '' for English (the default), '/ar' for Arabic. */

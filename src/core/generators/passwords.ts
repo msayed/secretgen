@@ -175,6 +175,7 @@ const passphrase = defineGenerator<PassphraseParams>({
   },
   // Case is fixed by the params and adds no entropy; the pool depends on the separator.
   entropyBits: ({ words, separator }) => wordsEntropyBits(POOLS[separator].length, words),
+  breaksAt: ({ separator }) => SEPARATORS[separator],
   docsUrl: 'https://www.eff.org/deeplinks/2016/07/new-wordlists-random-passphrases',
 });
 
@@ -211,6 +212,7 @@ const memorable = defineGenerator<MemorableParams>({
   },
   entropyBits: ({ syllables, digits }) =>
     alphabetEntropyBits(SYLLABLES, syllables) + (digits > 0 ? alphabetEntropyBits(DIGITS.length, digits) : 0),
+  breaksAt: () => '-',
 });
 
 export const passwordGenerators = [strong, fortKnox, customPassword, noAmbiguous, pin, passphrase, memorable];

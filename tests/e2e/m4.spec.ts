@@ -338,3 +338,109 @@ test.describe('flap tiles: bidi, accessibility, copy, long values', () => {
     }
   });
 });
+
+test.describe('tile visibility, word wrapping, numbers', () => {
+  const ratio = (a: string, b: string): number => {
+    const lum = (rgb: string): number => {
+      const [r, g, bl] = must(rgb.match(/[\d.]+/g)).slice(0, 3).map((n) => {
+        const c = Number(n) / 255;
+        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * must(r) + 0.7152 * must(g) + 0.0722 * must(bl);
+    };
+    const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+    return (must(hi) + 0.05) / (must(lo) + 0.05);
+  };
+
+  for (const theme of ['dark', 'light']) {
+    for (const accent of ['yellow', 'blue']) {
+      test(`${theme} + ${accent}: tiles are at least 3:1 against the card, text 4.5:1`, async ({ page }) => {
+        await page.goto('./');
+        await expect(page.locator('[data-card-id]').first()).toBeVisible();
+        await choose(page, theme, accent);
+        const colors = await card(page, 'strong').evaluate((el) => {
+          const tile = getComputedStyle(el.querySelector('.flap-cell') as Element);
+          return { tile: tile.backgroundColor, text: tile.color, card: getComputedStyle(el).backgroundColor };
+        });
+        expect(ratio(colors.tile, colors.card)).toBeGreaterThanOrEqual(3);
+        expect(ratio(colors.text, colors.tile)).toBeGreaterThanOrEqual(4.5);
+      });
+    }
+  }
+
+  test('tiles have a visible seam and a gap, so values never read as spaced text', async ({ page }) => {
+    await page.goto('./');
+    const cell = card(page, 'strong').locator('.flap-cell').first();
+    await expect(cell).toBeVisible();
+    const style = await cell.evaluate((el) => {
+      const s = getComputedStyle(el);
+      return { image: s.backgroundImage, gap: s.marginInlineEnd };
+    });
+    expect(style.image).toContain('linear-gradient');
+    expect(parseFloat(style.gap)).toBeGreaterThan(0);
+  });
+
+  for (const lang of ['en', 'ar'] as const) {
+    const root = lang === 'ar' ? 'ar/' : '';
+    test(`[${lang}] passphrase and UUID wrap only at separators; no word or group is split`, async ({ page }) => {
+      await page.setViewportSize({ width: 360, height: 740 });
+      for (const [id, minRows] of [['passphrase', 2], ['uuid-v4', 1]] as const) {
+        await page.goto(`${root}g/${id}/`);
+        if (id === 'passphrase') await page.getByLabel(t('card.count', {}, lang)).fill('5');
+        await expect(page.getByTestId('tiles').first()).toBeVisible();
+        const n = await page.getByTestId('tiles').count();
+        for (let v = 0; v < n; v++) {
+          const words = await page.getByTestId('tiles').nth(v).locator('.flap-word').evaluateAll((els) =>
+            els.map((w) => {
+              const tops = new Set([...w.querySelectorAll('.flap-cell')].map((c) => Math.round(c.getBoundingClientRect().top)));
+              return { oneRow: tops.size === 1, text: w.textContent ?? '', top: Math.round(w.getBoundingClientRect().top) };
+            }),
+          );
+          expect(words.length).toBeGreaterThan(1);
+          expect(words.every((w) => w.oneRow)).toBe(true);
+          // Every word except the last ends with the separator, so a break can only follow a separator.
+          for (const w of words.slice(0, -1)) expect(w.text).toMatch(/-$/);
+          if (id === 'passphrase') expect(new Set(words.map((w) => w.top)).size).toBeGreaterThanOrEqual(minRows);
+        }
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+      }
+    });
+  }
+
+  test('hex still wraps anywhere, and a segment longer than a line wraps inside itself', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto('g/hex/');
+    expect(await page.getByTestId('tiles').first().locator('.flap-word').count()).toBe(0);
+    await page.goto('g/ulid/');
+    await expect(page.getByTestId('tiles').first()).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    const rows = await page.getByTestId('tiles').first().locator('.flap-cell').evaluateAll((cs) => new Set(cs.map((c) => Math.round(c.getBoundingClientRect().top))).size);
+    expect(rows).toBeLessThanOrEqual(3);
+  });
+
+  test('the separator choice drives the break characters (dot and none)', async ({ page }) => {
+    await page.goto('g/passphrase/#words=4&separator=dot&wordCase=lower');
+    await expect(page.getByTestId('tiles').first()).toBeVisible();
+    const words = await page.getByTestId('tiles').first().locator('.flap-word').allTextContents();
+    expect(words.length).toBe(4);
+    for (const w of words.slice(0, -1)) expect(w).toMatch(/\.$/);
+    await page.goto('about:blank'); // a hash-only goto would not reload the page
+    await page.goto('g/passphrase/#words=4&separator=none&wordCase=lower');
+    await expect(page.getByTestId('tiles').first()).toBeVisible();
+    expect(await page.getByTestId('tiles').first().locator('.flap-word').count()).toBe(0);
+  });
+
+  test('Arabic entropy numbers use the same digits and decimal mark on the board and the generator page', async ({ page }) => {
+    const readMeters = async (): Promise<string[]> => page.getByRole('meter').evaluateAll((els) => els.map((e) => e.getAttribute('aria-valuetext') ?? ''));
+    await page.goto('ar/');
+    await expect(page.getByRole('meter').first()).toBeVisible();
+    const board = await readMeters();
+    await page.goto('ar/g/wifi-password/#length=24&charset=symbols');
+    await expect(page.getByRole('meter')).toBeVisible();
+    const single = await readMeters();
+    for (const text of [...board, ...single]) expect(text).toMatch(/[٠-٩]+٫[٠-٩] بت$/);
+    const visible = await page.locator('main').innerText();
+    expect(visible).toMatch(/[٠-٩]+٫[٠-٩]/);
+    expect(visible).not.toMatch(/[٠-٩],[٠-٩]|\d\.\d/);
+  });
+});
