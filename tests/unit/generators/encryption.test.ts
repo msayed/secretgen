@@ -70,23 +70,36 @@ describe('salt', () => {
 
 describe('wifi-password', () => {
   const gen = getGenerator('wifi-password');
+  const SAFE = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
 
-  it('is 20 alphanumeric characters by default', () => {
-    for (const v of samples(gen)) expect(v).toMatch(/^[A-Za-z0-9]{20}$/);
-    expect(gen.entropyBits(gen.defaults)).toBeCloseTo(20 * Math.log2(62), 6);
+  it('defaults to 20 characters with no spaces or look-alikes', () => {
+    for (const v of samples(gen)) expect(v).toMatch(/^[A-HJ-NP-Za-km-z2-9]{20}$/);
+    expect(gen.entropyBits(gen.defaults)).toBeCloseTo(20 * Math.log2(SAFE.length), 6);
+    expect(SAFE).toHaveLength(56);
   });
 
-  it('stays printable ASCII with symbols and reports a larger pool', () => {
-    const p = { length: 63, symbols: true };
-    for (const v of samples(gen, p, 300)) expect(v).toMatch(/^[\x21-\x7e]{63}$/);
-    expect(gen.entropyBits(p)).toBeCloseTo(63 * Math.log2(94), 6);
+  it('adds symbols (still without look-alikes) on request', () => {
+    const p = { length: 63, charset: 'symbols' };
+    for (const v of samples(gen, p, 300)) {
+      expect(v).toMatch(/^[\x21-\x7e]{63}$/);
+      expect(v).not.toMatch(/[Il1|O0o]/);
+    }
+    expect(gen.entropyBits(p)).toBeCloseTo(63 * Math.log2(56 + 31), 6);
+  });
+
+  it('allows the full printable range, including space, as an option', () => {
+    const p = { length: 63, charset: 'printable' };
+    const joined = samples(gen, p, 500).join('');
+    expect(joined).toMatch(/^[\x20-\x7e]+$/);
+    expect(joined).toContain(' ');
+    expect(joined).toMatch(/[Il1|O0o]/);
+    expect(gen.entropyBits(p)).toBeCloseTo(63 * Math.log2(95), 6);
   });
 
   it('honours the 8 to 63 length range, does not repeat, is uniform', () => {
-    expect(gen.generate({ length: 8, symbols: false })).toHaveLength(8);
-    expectRejected(gen, { length: 7 }, { length: 64 });
+    expect(gen.generate({ length: 8, charset: 'safe' })).toHaveLength(8);
+    expectRejected(gen, { length: 7 }, { length: 64 }, { charset: 'emoji' });
     expectAllUnique(samples(gen));
-    const alnum = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-    expect(uniformityP(samples(gen, { length: 63, symbols: false }, 1_000).join(''), alnum)).toBeGreaterThan(0.0001);
+    expect(uniformityP(samples(gen, { length: 63, charset: 'safe' }, 1_000).join(''), SAFE)).toBeGreaterThan(0.0001);
   });
 });

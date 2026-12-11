@@ -3,7 +3,6 @@
   "category.developer": "المطوّرون",
   "category.encryption": "التشفير",
   "category.enterprise": "المؤسسات",
-
   "param.length": "الطول",
   "param.lower": "أحرف صغيرة (a–z)",
   "param.upper": "أحرف كبيرة (A–Z)",
@@ -15,7 +14,6 @@
   "param.wordCase": "حالة الأحرف",
   "param.syllables": "عدد المقاطع",
   "param.digitCount": "أرقام في النهاية",
-
   "option.separator.hyphen": "شرطة (-)",
   "option.separator.space": "مسافة",
   "option.separator.dot": "نقطة (.)",
@@ -24,7 +22,6 @@
   "option.wordCase.lower": "أحرف صغيرة",
   "option.wordCase.capitalize": "الحرف الأول كبير",
   "option.wordCase.upper": "أحرف كبيرة",
-
   "generator.strong.title": "كلمة مرور قوية",
   "generator.strong.description": "١٦ حرفًا عشوائيًا تجمع الأحرف الصغيرة والكبيرة والأرقام والرموز.",
   "generator.fort-knox.title": "كلمة مرور Fort Knox",
@@ -38,8 +35,7 @@
   "generator.passphrase.title": "عبارة مرور",
   "generator.passphrase.description": "كلمات عشوائية من قائمة EFF الكبيرة، سهلة الكتابة والحفظ.",
   "generator.memorable.title": "كلمة مرور سهلة الحفظ",
-  "generator.memorable.description": "مقاطع صوتية قابلة للنطق مع أرقام اختيارية في النهاية.",
-
+  "generator.memorable.description": "مقاطع صوتية قابلة للنطق مع أرقام، وليست عبارة مرور: فهي مبنية من مقاطع مخترعة لا من كلمات القاموس.",
   "param.size": "الطول",
   "param.prefix": "البادئة",
   "param.algorithm": "الخوارزمية",
@@ -66,7 +62,6 @@
   "generator.base64-32.description": "٣٢ بايت عشوائيًا بترميز Base64 القياسي.",
   "generator.totp-secret.title": "سرّ TOTP",
   "generator.totp-secret.description": "سرّ Base32 بحجم ١٦٠ بت لتطبيقات المصادقة كما يوصي RFC 4226.",
-
   "param.encoding": "الترميز",
   "param.bytes": "الحجم (بايت)",
   "option.encoding.base64": "Base64",
@@ -78,5 +73,9 @@
   "generator.salt.title": "ملح (Salt)",
   "generator.salt.description": "ملح عشوائي بحجم ١٢٨ بت على الأقل لتجزئة كلمات المرور أو اشتقاق المفاتيح.",
   "generator.wifi-password.title": "كلمة مرور Wi-Fi",
-  "generator.wifi-password.description": "عبارة مرور WPA2/WPA3 من ٨ إلى ٦٣ حرفًا يسهل إدخالها على أي جهاز."
+  "generator.wifi-password.description": "عبارة مرور WPA2/WPA3 من ٨ إلى ٦٣ حرفًا. لا تحتوي افتراضيًا على مسافات أو أحرف متشابهة، فيسهل نطقها وكتابتها.",
+  "param.charset": "الأحرف",
+  "option.charset.safe": "أحرف وأرقام دون أحرف متشابهة",
+  "option.charset.symbols": "أحرف وأرقام ورموز دون أحرف متشابهة",
+  "option.charset.printable": "كل أحرف ASCII القابلة للطباعة (تشمل المسافة والأحرف المتشابهة)"
 }

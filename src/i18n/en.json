@@ -3,7 +3,6 @@
   "category.developer": "Developer",
   "category.encryption": "Encryption",
   "category.enterprise": "Enterprise",
-
   "param.length": "Length",
   "param.lower": "Lowercase (a–z)",
   "param.upper": "Uppercase (A–Z)",
@@ -15,7 +14,6 @@
   "param.wordCase": "Word case",
   "param.syllables": "Syllables",
   "param.digitCount": "Trailing digits",
-
   "option.separator.hyphen": "Hyphen (-)",
   "option.separator.space": "Space",
   "option.separator.dot": "Dot (.)",
@@ -24,7 +22,6 @@
   "option.wordCase.lower": "lowercase",
   "option.wordCase.capitalize": "Capitalized",
   "option.wordCase.upper": "UPPERCASE",
-
   "generator.strong.title": "Strong password",
   "generator.strong.description": "16 random characters with lowercase, uppercase, digits and symbols.",
   "generator.fort-knox.title": "Fort Knox password",
@@ -38,8 +35,7 @@
   "generator.passphrase.title": "Passphrase",
   "generator.passphrase.description": "Random words from the EFF large wordlist, easy to type and remember.",
   "generator.memorable.title": "Memorable password",
-  "generator.memorable.description": "Pronounceable syllables with optional trailing digits.",
-
+  "generator.memorable.description": "Pronounceable syllables plus digits, not a passphrase: it is made of invented syllables, not dictionary words.",
   "param.size": "Length",
   "param.prefix": "Prefix",
   "param.algorithm": "Algorithm",
@@ -66,7 +62,6 @@
   "generator.base64-32.description": "32 random bytes encoded as standard Base64.",
   "generator.totp-secret.title": "TOTP secret",
   "generator.totp-secret.description": "A 160-bit Base32 secret for authenticator apps, as recommended by RFC 4226.",
-
   "param.encoding": "Encoding",
   "param.bytes": "Size (bytes)",
   "option.encoding.base64": "Base64",
@@ -78,5 +73,9 @@
   "generator.salt.title": "Salt",
   "generator.salt.description": "A random salt of at least 128 bits for password hashing or key derivation.",
   "generator.wifi-password.title": "Wi-Fi password",
-  "generator.wifi-password.description": "A WPA2/WPA3 passphrase of 8 to 63 characters, easy to type on any device."
+  "generator.wifi-password.description": "A WPA2/WPA3 passphrase of 8 to 63 characters. By default it has no spaces or look-alike characters, so it is easy to read out and type.",
+  "param.charset": "Characters",
+  "option.charset.safe": "Letters and digits, no look-alikes",
+  "option.charset.symbols": "Letters, digits and symbols, no look-alikes",
+  "option.charset.printable": "All printable ASCII (includes space and look-alikes)"
 }

@@ -1,4 +1,4 @@
-import { DIGITS, LOWER, SYMBOLS, UPPER, union } from '../charsets';
+import { AMBIGUOUS, DIGITS, LOWER, SYMBOLS, UPPER, exclude, union } from '../charsets';
 import { alphabetEntropyBits, bytesEntropyBits } from '../entropy';
 import { toBase64, toHex } from '../encoding';
 import { defineGenerator } from '../generator';
@@ -66,9 +66,20 @@ const salt = defineGenerator<SaltParams>({
 
 const ALNUM = union(UPPER, LOWER, DIGITS);
 
-type WifiParams = { length: number; symbols: boolean };
+/** Printable ASCII, 0x20 to 0x7e. */
+const PRINTABLE = ` ${union(UPPER, LOWER, DIGITS, SYMBOLS)}`;
 
-/** WPA2-Personal / WPA3-Personal passphrase of printable ASCII, 8 to 63 characters. */
+const WIFI_CHARSETS = {
+  // Letters and digits without look-alikes: easy to read out and type on a TV remote.
+  safe: exclude(ALNUM, AMBIGUOUS),
+  symbols: exclude(union(ALNUM, SYMBOLS), AMBIGUOUS),
+  // The full range the passphrase allows, including space and look-alikes.
+  printable: PRINTABLE,
+} as const;
+
+type WifiParams = { length: number; charset: keyof typeof WIFI_CHARSETS };
+
+/** WPA2-Personal / WPA3-Personal ASCII passphrase, 8 to 63 characters. */
 const wifiPassword = defineGenerator<WifiParams>({
   id: 'wifi-password',
   category: 'encryption',
@@ -76,17 +87,22 @@ const wifiPassword = defineGenerator<WifiParams>({
   descriptionKey: 'generator.wifi-password.description',
   params: {
     length: { kind: 'number', labelKey: 'param.length', min: 8, max: 63 },
-    symbols: { kind: 'boolean', labelKey: 'param.symbols' },
+    charset: {
+      kind: 'select',
+      labelKey: 'param.charset',
+      options: Object.keys(WIFI_CHARSETS),
+      optionKeyPrefix: 'option.charset',
+    },
   },
-  defaults: { length: 20, symbols: false },
-  generate: ({ length, symbols }) => {
-    const alphabet = symbols ? union(ALNUM, SYMBOLS) : ALNUM;
+  defaults: { length: 20, charset: 'safe' },
+  generate: ({ length, charset }) => {
+    const alphabet = WIFI_CHARSETS[charset];
     let out = '';
     for (let i = 0; i < length; i++) out += pick(alphabet);
     return out;
   },
-  entropyBits: ({ length, symbols }) => alphabetEntropyBits((symbols ? union(ALNUM, SYMBOLS) : ALNUM).length, length),
-  docsUrl: 'https://standards.ieee.org/ieee/802.11/7028/',
+  entropyBits: ({ length, charset }) => alphabetEntropyBits(WIFI_CHARSETS[charset].length, length),
+  docsUrl: 'https://man.netbsd.org/hostapd.conf.5',
 });
 
 export const encryptionGenerators = [aes256Key, hmacSha256Key, salt, wifiPassword];
