@@ -43,7 +43,8 @@ grep -rnE "localStorage|sessionStorage|indexedDB" src/   # only preferences/boar
 Build output (`dist/`):
 
 ```bash
-# Inline scripts (scripts without src=)
+# Inline scripts (scripts without src=). Astro's hash-based CSP emits a few for islands: every hit must be
+# covered by a sha256 in the page's CSP meta (the e2e `expectClean` helper checks this); unhashed ones are failures.
 LC_ALL=C.UTF-8 grep -rPl '<script(?![^>]*\bsrc=)[^>]*>' dist --include='*.html'
 # Inline styles
 LC_ALL=C.UTF-8 grep -rPl '<style[\s>]|\sstyle="' dist --include='*.html'
