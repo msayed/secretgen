@@ -1,5 +1,6 @@
 ---
 import Board from '../components/Board';
+import { BoardSkeleton } from '../components/Skeletons';
 import Base from '../layouts/Base.astro';
 import { t } from '../i18n';
 import type { Lang } from '../i18n';
@@ -24,5 +25,7 @@ const webApp = {
 <Base title={`${tr('meta.boardTitle')} — ${tr('site.name')}`} description={tr('meta.boardDescription')} lang={lang} path="" jsonLd={[webApp]}>
   <h1 class="mb-1 text-3xl font-extrabold tracking-tight">{tr('board.title')}</h1>
   <p class="mb-5 text-muted">{tr('site.tagline')}</p>
-  <Board client:only="react" />
+  <Board client:only="react">
+    <Fragment slot="fallback"><BoardSkeleton lang={lang} /></Fragment>
+  </Board>
 </Base>

@@ -8,6 +8,7 @@
 @import './tokens.css';
 @import './themes.css';
 @import './flap.css';
+@import './fonts-fallback.css';
 
 /* Generated values are ASCII, so only the Latin subset of the variable face is bundled. */
 @font-face {
