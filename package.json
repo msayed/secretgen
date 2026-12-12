@@ -48,7 +48,7 @@
     "eslint-plugin-astro": "^3.2.3",
     "jsqr": "1.4.0",
     "parse5": "8.1.1",
-    "typescript": "^6.0.3",
+    "typescript": "^7.0.2",
     "typescript-eslint": "^8.75.0",
     "vitest": "^5.1.2"
   },
