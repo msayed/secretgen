@@ -4,8 +4,12 @@ import type { AnyGenerator } from '../../../src/registry';
 
 export const SAMPLES = 2_000;
 
+/** `n` values of `gen`. A count that is not a positive integer fails: Array.from({ length: NaN }) is [], and every loop over it would pass. */
 export function samples(gen: AnyGenerator, p: Params = gen.defaults, n = SAMPLES): string[] {
-  return Array.from({ length: n }, () => gen.generate(p));
+  expect(Number.isSafeInteger(n) && n > 0, `sample count is ${n}`).toBe(true);
+  const values = Array.from({ length: n }, () => gen.generate(p));
+  expect(values).toHaveLength(n);
+  return values;
 }
 
 export function expectAllUnique(values: readonly string[]): void {

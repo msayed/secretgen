@@ -126,19 +126,25 @@ function atLeast(length: number, classes: string[], first: string, m: number): b
   return total;
 }
 
+/** Brute force walks millions of strings; CI runners are slower than a laptop. Explicit, not the global default. */
+const ENUMERATION_TIMEOUT = 30_000;
+
 /** Every string of `length` over the spec's alphabet, checked one by one. */
 function enumerate(length: number, spec: Spec): bigint {
   const a = [...spec.alphabet];
   const idx = new Array<number>(length).fill(0);
+  // Compiled once: building it per string made this the slowest test in the suite.
+  const run = Number.isFinite(spec.maxRun) ? new RegExp(`(.)\\1{${spec.maxRun}}`, 's') : null;
   let n = 0n;
   for (;;) {
-    const s = idx.map((i) => a[i]).join('');
-    const lower = [...s].map(spec.fold).join('');
+    const chars = idx.map((i) => a[i] ?? '');
+    const s = chars.join('');
+    const lower = chars.map(spec.fold).join('');
     if (
       spec.first.includes(s.charAt(0)) &&
-      spec.classes.filter((cls) => [...s].some((c) => cls.includes(c))).length >= spec.minClasses &&
+      spec.classes.filter((cls) => chars.some((c) => cls.includes(c))).length >= spec.minClasses &&
       !spec.tokens.some((t) => lower.includes(t.text)) &&
-      !(Number.isFinite(spec.maxRun) && new RegExp(`(.)\\1{${spec.maxRun}}`, 's').test(s))
+      !(run && run.test(s))
     ) {
       n++;
     }
@@ -190,7 +196,7 @@ describe('entropy is exact', () => {
     const gen = getGenerator(id);
     const spec = policySpecs[id]?.({ ...gen.defaults, ...over }, names) as Spec;
     expect(count(3, spec)).toBe(enumerate(3, spec));
-  });
+  }, ENUMERATION_TIMEOUT);
 
   it('policy-entra name rules match enumeration at length 4 over a narrow destination', () => {
     const gen = getGenerator('policy-entra');
@@ -199,7 +205,7 @@ describe('entropy is exact', () => {
     const reduced = { ...spec, alphabet: 'aAjJohnl01sS-', first: 'aAjJohnl01sS-', classes: spec.classes.map((c) => [...c].filter((x) => 'aAjJohnl01sS-'.includes(x)).join('')) };
     expect(count(4, reduced)).toBe(enumerate(4, reduced));
     expect(count(6, reduced)).toBe(enumerate(6, reduced));
-  });
+  }, ENUMERATION_TIMEOUT);
 
   it('policy-oracle-12c word and reversed-name rules match enumeration at length 6', () => {
     const gen = getGenerator('policy-oracle-12c');
@@ -207,7 +213,7 @@ describe('entropy is exact', () => {
     const keep = 'oracleOR1a!';
     const reduced = { ...spec, alphabet: keep, first: keep, classes: spec.classes.map((c) => [...c].filter((x) => keep.includes(x)).join('')) };
     expect(count(6, reduced)).toBe(enumerate(6, reduced));
-  });
+  }, ENUMERATION_TIMEOUT);
 
   it('names lower the entropy only slightly at real lengths', () => {
     const gen = getGenerator('policy-ad');

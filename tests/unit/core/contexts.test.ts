@@ -20,6 +20,17 @@ const UNRESERVED = /^[A-Za-z0-9\-._~]*$/;
 const CSV_LEADING = '=+-@';
 const SAMPLES = 10_000;
 
+/** Runs `body` SAMPLES times. Fails if the count is not a positive integer or the loop ran short, so a property test can never pass vacuously. */
+function forEachSample(body: () => void): void {
+  expect(Number.isSafeInteger(SAMPLES) && SAMPLES > 0, `SAMPLES is ${SAMPLES}`).toBe(true);
+  let ran = 0;
+  for (let i = 0; i < SAMPLES; i++) {
+    body();
+    ran++;
+  }
+  expect(ran).toBe(SAMPLES);
+}
+
 /** Whether `value` obeys `context`, by an independent statement of the PLAN table. */
 function obeys(context: ContextId, value: string): boolean {
   if (context === 'none') return true;
@@ -43,13 +54,14 @@ const GENERATORS = [
 ] as const;
 
 describe.each(CONTEXT_IDS)('context %s', (context) => {
-  it.each(GENERATORS)('%s: %i samples never break the rule', (id, extra) => {
+  // The count goes in the title directly: printf-style %i would format the params object and print NaN.
+  it.each(GENERATORS)(`%s: ${SAMPLES} samples never break the rule`, (id, extra) => {
     const gen = getGenerator(id);
     const params = { ...gen.defaults, ...extra, destination: context };
-    for (let i = 0; i < SAMPLES; i++) {
+    forEachSample(() => {
       const v = gen.generate(params);
       if (!obeys(context, v)) throw new Error(`${id} in ${context} produced ${JSON.stringify(v)}`);
-    }
+    });
   });
 });
 
@@ -156,11 +168,11 @@ describe('CSV entropy is exact when the first character is restricted', () => {
 
   it('generated values that start with = + - @ are never produced, even though the symbols class includes them', () => {
     let sawInside = false;
-    for (let i = 0; i < SAMPLES; i++) {
+    forEachSample(() => {
       const v = generatePassword(12, { ...ALL_CLASSES, lower: false, upper: false, digits: false }, 'csv');
       expect(CSV_LEADING.includes(v.charAt(0))).toBe(false);
       if ([...v.slice(1)].some((c) => CSV_LEADING.includes(c))) sawInside = true;
-    }
+    });
     expect(sawInside).toBe(true);
   });
 });
