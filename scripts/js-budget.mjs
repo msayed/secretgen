@@ -4,6 +4,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, posix, relative } from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { pageScripts } from './page-scripts.ts';
 
 // About 15% above the largest page when it was set (145.7 KiB on / and /ar/, December 2026).
 const BUDGET_BYTES = 168 * 1024;
@@ -28,14 +29,10 @@ function addModule(url, seen) {
 
 const pages = htmlFiles(DIST).map((file) => {
   const html = readFileSync(file, 'utf8');
+  const scripts = pageScripts(html);
   const modules = new Set();
-  let inline = 0;
-  for (const [, attrs, body] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
-    const src = /\bsrc="([^"]+)"/.exec(attrs)?.[1];
-    if (src) addModule(src, modules);
-    else if (!/type="application\/(ld\+)?json"/.test(attrs) && body.trim()) inline += gz(body);
-  }
-  for (const [, url] of html.matchAll(/\b(?:component-url|renderer-url|before-hydration-url)="([^"]+)"/g)) addModule(url, modules);
+  for (const url of scripts.modules) addModule(url, modules);
+  const inline = scripts.inline.reduce((n, body) => n + gz(body), 0);
   const external = [...modules].reduce((n, url) => n + gz(readFileSync(join(DIST, url))), 0);
   return { page: `/${relative(DIST, file).replaceAll('\\', '/')}`, bytes: inline + external };
 });
