@@ -8,6 +8,8 @@ export default tseslint.config(
   ...tseslint.configs.strict,
   ...astro.configs.recommended,
   {
+    // Build-time constants from `vite.define` in astro.config.mjs (declared in src/env.d.ts).
+    languageOptions: { globals: { __APP_VERSION__: 'readonly', __APP_COMMIT__: 'readonly' } },
     rules: {
       '@typescript-eslint/no-explicit-any': 'error',
       'no-restricted-properties': [

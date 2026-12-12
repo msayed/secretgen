@@ -193,6 +193,8 @@
   "verify.steps.3": "في Elements ابحث عن http-equiv=\"content-security-policy\" لترى السياسة نفسها المعروضة أعلاه.",
   "verify.steps.4": "في Application افتح Service Workers وفعّل Offline ثم أعد التحميل. يعمل التطبيق ويولّد القيم كالمعتاد.",
   "verify.steps.5": "في Application افتح Local Storage. يجب أن يوجد secretgen:prefs:v1 فقط: السمة واللغة وترتيب اللوحة، ولا قيمة مولَّدة أبدًا.",
+  "verify.build.line": "الإصدار {version} · الإيداع {commit}",
+  "verify.build.compare": "يمكنك مقارنة هذا الإيداع بالشيفرة المصدرية على GitHub.",
 
   "generator.strong.seoTitle": "مولّد كلمات مرور قوية (١٦ حرفًا)",
   "generator.strong.seoDescription": "ولّد كلمة مرور عشوائية قوية من ١٦ حرفًا تجمع الأحرف الصغيرة والكبيرة والأرقام والرموز. تُنشأ داخل متصفحك ولا تُرسل إلى أي جهة.",

@@ -193,6 +193,8 @@
   "verify.steps.3": "In Elements, search for http-equiv=\"content-security-policy\" to see the same policy as above.",
   "verify.steps.4": "In Application, open Service Workers, tick Offline, and reload. The app still works and still generates values.",
   "verify.steps.5": "In Application, open Local Storage. Only secretgen:prefs:v1 should exist: theme, language and board layout, never a generated value.",
+  "verify.build.line": "Version {version} · commit {commit}",
+  "verify.build.compare": "You can compare this commit with the source code on GitHub.",
 
   "generator.strong.seoTitle": "Strong Password Generator (16 Characters)",
   "generator.strong.seoDescription": "Generate a strong random 16-character password with lowercase, uppercase, digits and symbols. Made in your browser and never sent anywhere.",

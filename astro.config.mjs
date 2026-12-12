@@ -3,6 +3,9 @@ import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 import { AstroPWAIntegration } from '@vite-pwa/astro';
 import sitemap from '@astrojs/sitemap';
+import { buildInfo } from './build-info.ts';
+
+const meta = buildInfo();
 
 export default defineConfig({
   // Custom domain at the root: no `base`. public/CNAME keeps GitHub Pages serving it.
@@ -81,5 +84,9 @@ export default defineConfig({
     },
   },
   // Never inline assets as data: URIs; the CSP has no data: in font-src.
-  vite: { plugins: [tailwindcss()], build: { assetsInlineLimit: 0 } },
+  vite: {
+    plugins: [tailwindcss()],
+    build: { assetsInlineLimit: 0 },
+    define: { __APP_VERSION__: JSON.stringify(meta.version), __APP_COMMIT__: JSON.stringify(meta.commit) },
+  },
 });

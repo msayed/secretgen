@@ -7,11 +7,23 @@ import type { Lang } from '../i18n';
 const { lang } = Astro.props as { lang: Lang };
 const tr = (key: string): string => t(key, {}, lang);
 const home = `${import.meta.env.BASE_URL}${lang === 'ar' ? 'ar/' : ''}`;
+// "{commit}" is left in by t() so the commit can be a link wherever the language puts it.
+const [beforeCommit, afterCommit] = t('verify.build.line', { version: __APP_VERSION__ }, lang).split('{commit}');
+const commit = __APP_COMMIT__;
+const commitUrl = commit === 'dev' ? null : `https://github.com/msayed/secretgen/commit/${commit}`;
 ---
 
 <Base title={`${tr('meta.verifyTitle')} — ${tr('site.name')}`} description={tr('meta.verifyDescription')} lang={lang} path="verify/">
   <p class="mb-3 text-sm"><a href={home} class="text-accent-fg underline">{tr('nav.backToBoard')}</a></p>
   <h1 class="mb-1 text-3xl font-extrabold tracking-tight">{tr('verify.title')}</h1>
   <p class="mb-5 max-w-prose text-muted">{tr('verify.intro')}</p>
+  <p class="mb-5 max-w-prose text-sm text-muted">
+    <span data-testid="build-info">{beforeCommit}{commitUrl ? (
+      <a data-testid="build-commit" href={commitUrl} class="font-mono text-accent-fg underline"><bdi>{commit.slice(0, 7)}</bdi></a>
+    ) : (
+      <bdi data-testid="build-commit" class="font-mono">{commit}</bdi>
+    )}{afterCommit}</span>
+    <span class="block">{tr('verify.build.compare')}</span>
+  </p>
   <Verify client:only="react" />
 </Base>
