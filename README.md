@@ -46,6 +46,15 @@ reports the service-worker and offline status. To check independently in DevTool
 
 To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
+## Feedback and contributing
+
+- **Bugs and feature requests:** [GitHub issues](https://github.com/msayed/secretgen/issues). See
+  [CONTRIBUTING.md](CONTRIBUTING.md) for what to include.
+- **Vulnerabilities:** report privately, as described in [SECURITY.md](SECURITY.md).
+- **Code:** pull requests against `main`. The requirements and test policy are in [CONTRIBUTING.md](CONTRIBUTING.md).
+- **Release notes:** [GitHub releases](https://github.com/msayed/secretgen/releases).
+- **Reference:** pages, address parameters and output are described in [docs/INTERFACE.md](docs/INTERFACE.md).
+
 ## Local development
 
 Requires Node 24 or newer.
