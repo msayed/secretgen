@@ -12,11 +12,11 @@ import type { Lang } from '../i18n';
 import { defaultBoard } from '../lib/board';
 import { getGenerator } from '../registry';
 import type { AnyGenerator } from '../registry';
-import { iconButton, textButton } from './buttons';
+import { iconButton, textButton, toolbarControl, toolbarLangCell, toolbarRow, toolbarSearch } from './buttons';
 import FlapText from './FlapText';
 import { CopyIcon, GripIcon, MoreIcon, RefreshIcon } from './icons';
 
-const control = 'inline-flex min-h-9 items-center gap-2 whitespace-nowrap rounded-md border border-border px-3 text-sm';
+const control = toolbarControl;
 const field = 'rounded-md border border-border bg-surface-raised px-2 py-1 min-h-9 text-base text-fg';
 const FILL: Record<StrengthLevel, string> = {
   veryWeak: 'text-strength-1',
@@ -38,17 +38,19 @@ function Inert({ className, children }: { className: string; children: ReactNode
 export function ToolbarSkeleton({ lang }: { lang: Lang }) {
   const other: Lang = lang === 'ar' ? 'en' : 'ar';
   return (
-    <Inert className="flex basis-full flex-wrap items-center justify-end gap-3 sm:basis-0 sm:flex-1 sm:flex-nowrap">
-      <div className="relative min-w-40 flex-1 sm:max-w-xs">
+    <Inert className={toolbarRow}>
+      <div className={toolbarSearch}>
         <input type="search" disabled placeholder={`${t('search.placeholder', {}, lang)}  /`} className="min-h-9 w-full rounded-md border border-border bg-surface px-3 text-base placeholder:text-muted" />
       </div>
       <span className={control}>{t('mask.toggle', {}, lang)}</span>
       <div className="relative">
         <span className={control}>{t('appearance.title', {}, lang)}</span>
       </div>
-      <span lang={other} className={control}>
-        {t('lang.switchTo', {}, lang)}
-      </span>
+      <div className={toolbarLangCell}>
+        <span lang={other} className={control}>
+          {t('lang.switchTo', {}, lang)}
+        </span>
+      </div>
     </Inert>
   );
 }

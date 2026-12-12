@@ -6,23 +6,25 @@ import { ACCENTS, THEMES, usePrefs } from '../lib/prefs';
 import { useTheme } from '../lib/theme';
 import { BASE, generatorHref, isTypingTarget } from '../lib/ui';
 import { generators } from '../registry';
+import { toolbarControl, toolbarLangCell, toolbarRow, toolbarSearch } from './buttons';
 
 /** Header controls: search, screen-share mode, appearance and language. */
 export default function Toolbar() {
   const { prefs } = usePrefs();
   useTheme(prefs.theme, prefs.accent);
   return (
-    <div className="flex basis-full flex-wrap items-center justify-end gap-3 sm:basis-0 sm:flex-1 sm:flex-nowrap">
+    <div className={toolbarRow}>
       <Search />
       <MaskToggle />
       <AppearanceMenu />
-      <LanguageLink />
+      <div className={toolbarLangCell}>
+        <LanguageLink />
+      </div>
     </div>
   );
 }
 
-const control =
-  'inline-flex min-h-9 items-center gap-2 whitespace-nowrap rounded-md border border-border px-3 text-sm hover:border-accent-fg';
+const control = toolbarControl;
 
 function MaskToggle() {
   const { prefs, setMasked } = usePrefs();
@@ -148,7 +150,7 @@ function Search() {
   };
 
   return (
-    <div className="relative min-w-40 flex-1 sm:max-w-xs">
+    <div className={toolbarSearch}>
       <input
         ref={input}
         type="search"

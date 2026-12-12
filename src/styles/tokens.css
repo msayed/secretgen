@@ -41,7 +41,7 @@
   --color-strength-5: #7fe3c8;
 
   /* Type: Cairo covers Latin and Arabic in one family; JetBrains Mono keeps 0/O and l/I/1 apart. */
-  --font-sans: 'Cairo', 'Cairo Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Arabic', sans-serif;
+  --font-sans: 'Cairo', 'Cairo Fallback', 'Cairo Fallback Liberation', 'Cairo Fallback DejaVu', 'Cairo Fallback FreeSerif', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Arabic', sans-serif;
   --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono Fallback', ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
   --text-xs: 0.75rem;
   --text-xs--line-height: 1.1rem;

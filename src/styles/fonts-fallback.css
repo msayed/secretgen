@@ -1,8 +1,8 @@
 /*
  * Local fallbacks shaped like the web fonts, so text does not move or rewrap when Cairo and JetBrains Mono
  * finish loading (layout shift). Each face is a local system font scaled to the web font's widths and given
- * its vertical metrics. Arial is the base (Liberation Sans on Linux has the same metrics); where neither is
- * installed, the next font in the stack is used as before.
+ * its vertical metrics. Arial is the base on Windows and macOS; Linux has its own families further down. Where
+ * none is installed, the next font in the stack is used as before.
  *
  * Measured in Chromium against the bundled files: width = Cairo / Arial (or Arial Bold) over sample text in
  * each script; Cairo's ascent is 1.30 em and descent 0.57 em at every weight. The overrides are divided by
@@ -14,7 +14,7 @@
 @font-face {
   font-family: 'Cairo Fallback';
   font-weight: 100 500;
-  src: local('Arial'), local('ArialMT'), local('Liberation Sans');
+  src: local('Arial'), local('ArialMT');
   size-adjust: 94.2%;
   ascent-override: 138.01%;
   descent-override: 60.51%;
@@ -26,7 +26,7 @@
 @font-face {
   font-family: 'Cairo Fallback';
   font-weight: 501 700;
-  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold');
+  src: local('Arial Bold'), local('Arial-BoldMT');
   size-adjust: 88.63%;
   ascent-override: 146.68%;
   descent-override: 64.31%;
@@ -38,7 +38,7 @@
 @font-face {
   font-family: 'Cairo Fallback';
   font-weight: 701 900;
-  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold');
+  src: local('Arial Bold'), local('Arial-BoldMT');
   size-adjust: 91.01%;
   ascent-override: 142.84%;
   descent-override: 62.63%;
@@ -78,6 +78,108 @@
   size-adjust: 134.04%;
   ascent-override: 96.99%;
   descent-override: 42.53%;
+  line-gap-override: 0%;
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+
+/*
+ * Arabic on Linux, where there is no Arial: each common system font gets its own family, so it can carry its own
+ * scale. Measured in Chromium on Ubuntu (Playwright's image, as in CI) with DOM text layout at the sizes each
+ * weight is used at (14–18 px; 30 px for the 800 headings), since hinting changes widths by up to 1% between sizes.
+ */
+
+/* Liberation Sans, Linux's Arial: same advance widths in font units, but hinted on Linux, so measured there. */
+@font-face {
+  font-family: 'Cairo Fallback Liberation';
+  font-weight: 100 500;
+  src: local('Liberation Sans'), local('LiberationSans');
+  size-adjust: 94.90%;
+  ascent-override: 136.99%;
+  descent-override: 60.06%;
+  line-gap-override: 0%;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Cairo Fallback Liberation';
+  font-weight: 501 700;
+  src: local('Liberation Sans Bold'), local('LiberationSans-Bold');
+  size-adjust: 89.40%;
+  ascent-override: 145.41%;
+  descent-override: 63.76%;
+  line-gap-override: 0%;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Cairo Fallback Liberation';
+  font-weight: 701 900;
+  src: local('Liberation Sans Bold'), local('LiberationSans-Bold');
+  size-adjust: 92.10%;
+  ascent-override: 141.15%;
+  descent-override: 61.89%;
+  line-gap-override: 0%;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* DejaVu Sans, the usual Arabic fallback on Ubuntu and other Linux desktops. */
+@font-face {
+  font-family: 'Cairo Fallback DejaVu';
+  font-weight: 100 500;
+  src: local('DejaVu Sans'), local('DejaVuSans');
+  size-adjust: 96.10%;
+  ascent-override: 135.28%;
+  descent-override: 59.31%;
+  line-gap-override: 0%;
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: 'Cairo Fallback DejaVu';
+  font-weight: 501 700;
+  src: local('DejaVu Sans Bold'), local('DejaVuSans-Bold');
+  size-adjust: 82.80%;
+  ascent-override: 157.00%;
+  descent-override: 68.84%;
+  line-gap-override: 0%;
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: 'Cairo Fallback DejaVu';
+  font-weight: 701 900;
+  src: local('DejaVu Sans Bold'), local('DejaVuSans-Bold');
+  size-adjust: 90.00%;
+  ascent-override: 144.44%;
+  descent-override: 63.33%;
+  line-gap-override: 0%;
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+
+/* GNU FreeSerif, which Linux without DejaVu (such as the CI runner) picks for Arabic. */
+@font-face {
+  font-family: 'Cairo Fallback FreeSerif';
+  font-weight: 100 500;
+  src: local('FreeSerif');
+  size-adjust: 122.20%;
+  ascent-override: 106.38%;
+  descent-override: 46.64%;
+  line-gap-override: 0%;
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: 'Cairo Fallback FreeSerif';
+  font-weight: 501 700;
+  src: local('FreeSerif Bold'), local('FreeSerifBold');
+  size-adjust: 116.90%;
+  ascent-override: 111.21%;
+  descent-override: 48.76%;
+  line-gap-override: 0%;
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: 'Cairo Fallback FreeSerif';
+  font-weight: 701 900;
+  src: local('FreeSerif Bold'), local('FreeSerifBold');
+  size-adjust: 127.00%;
+  ascent-override: 102.36%;
+  descent-override: 44.88%;
   line-gap-override: 0%;
   unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
 }
