@@ -11,7 +11,8 @@
     "lint": "eslint .",
     "typecheck": "astro check && tsc --noEmit",
     "test": "vitest run --passWithNoTests",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "budget": "node scripts/js-budget.mjs"
   },
   "repository": {
     "type": "git",

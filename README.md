@@ -1,5 +1,7 @@
 # secretgen
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/msayed/secretgen/badge)](https://scorecard.dev/viewer/?uri=github.com/msayed/secretgen)
+
 Passwords, passphrases, keys and tokens, generated entirely in your browser. English and Arabic (right-to-left),
 light and dark, works offline.
 

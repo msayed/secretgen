@@ -1,0 +1,20 @@
+# Version updates. Security updates are enabled (grouped) in the repository settings.
+# Minor and patch updates come as one PR per ecosystem; each major update gets its own PR.
+# For github-actions, Dependabot updates the SHA pins together with their "# vX.Y.Z" comments.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      npm-minor-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions-minor-patch:
+        update-types: [minor, patch]

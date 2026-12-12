@@ -18,4 +18,6 @@ export default tseslint.config(
       ],
     },
   },
+  // Node scripts run at build or CI time.
+  { files: ['scripts/**/*.mjs'], languageOptions: { globals: { console: 'readonly', process: 'readonly' } } },
 );
