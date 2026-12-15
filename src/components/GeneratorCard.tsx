@@ -10,7 +10,7 @@ import CardMenu from './CardMenu';
 import DocsLinks from './DocsLinks';
 import BulkExport from './BulkExport';
 import type { MenuItem } from './CardMenu';
-import { iconButton, textButton } from './buttons';
+import { cardFrame, iconButton, primaryButton, textButton } from './buttons';
 import { CopyIcon, RefreshIcon } from './icons';
 import FlapText, { changedCells } from './FlapText';
 import ParamControls from './ParamControls';
@@ -56,6 +56,7 @@ interface Props {
 }
 
 export default function GeneratorCard({ gen, params, count, nonce, masked, onParams, onCount, heading = 'link', actions, handle, expanded = false, reference = true, name: nameProp, onName }: Props) {
+  const [guide, setGuide] = useState(false);
   const [local, setLocal] = useState(0);
   // The command shown with the shell-history warning, fixed when it was copied (the name may change afterwards).
   const [azFile, setAzFile] = useState<string | null>(null);
@@ -168,7 +169,7 @@ export default function GeneratorCard({ gen, params, count, nonce, masked, onPar
       ref={ref}
       tabIndex={-1}
       data-card-id={gen.id}
-      className="relative flex flex-col gap-3 rounded-lg border border-border bg-surface p-pad focus:outline-none focus-within:border-accent-fg"
+      className={cardFrame}
     >
       <header className="flex items-start justify-between gap-2">
         {handle}
@@ -185,8 +186,8 @@ export default function GeneratorCard({ gen, params, count, nonce, masked, onPar
           <button type="button" className={iconButton} aria-label={t('action.regenerate', { title })} onClick={() => setLocal((n) => n + 1)}>
             <RefreshIcon />
           </button>
-          <button type="button" className={iconButton} aria-label={t('action.copyCard', { title })} disabled={!result.ok} onClick={() => void copy(text)}>
-            <CopyIcon />
+          <button type="button" className={primaryButton} aria-label={t('action.copyCard', { title })} disabled={!result.ok} onClick={() => void copy(text)}>
+            <CopyIcon /><span className="hidden sm:inline">{t('ui.copy')}</span>
           </button>
           {actions}
         </div>
@@ -274,10 +275,29 @@ export default function GeneratorCard({ gen, params, count, nonce, masked, onPar
       {expanded ? (
         settings
       ) : (
-        <details className="border-t border-border pt-2">
-          <summary className="min-h-9 cursor-pointer py-1 text-sm text-muted">{t('card.settings')}</summary>
-          {settings}
-        </details>
+        <div className="relative mt-auto border-t border-border pt-2">
+          <details>
+            <summary className="min-h-9 w-fit cursor-pointer py-1 text-sm text-muted hover:text-accent-fg">{t('card.settings')}</summary>
+            {settings}
+          </details>
+          <button type="button" aria-expanded={guide} onClick={() => setGuide(!guide)}
+            className="absolute end-0 top-2 min-h-9 text-sm font-semibold text-accent-fg hover:underline">
+            {t('card.guide')} <span aria-hidden="true">{guide ? '−' : '+'}</span>
+          </button>
+          {guide && (
+            <div className="mt-2 flex flex-col gap-2 rounded-md bg-surface-raised p-3 text-sm">
+              <h3 className="font-semibold">{t('page.whenTitle')}</h3>
+              <p>{t(`generator.${gen.id}.when`)}</p>
+              {result.ok && result.terminal && (
+                <>
+                  <h3 className="font-semibold">{t('card.terminal')}</h3>
+                  <code dir="ltr" className="break-all font-mono text-xs">{result.terminal}</code>
+                </>
+              )}
+              <a href={generatorHref(gen.id)} className="text-accent-fg underline">{t('action.openPage', { title })}</a>
+            </div>
+          )}
+        </div>
       )}
     </article>
   );

@@ -23,6 +23,9 @@
     "url": "https://github.com/msayed/secretgen/issues"
   },
   "homepage": "https://secretgen.dev",
+  "overrides": {
+    "css-what": "^8.1.0"
+  },
   "dependencies": {
     "@astrojs/react": "^7.1.10",
     "@astrojs/sitemap": "^3.7.8",

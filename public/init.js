@@ -6,7 +6,7 @@
   try {
     var saved = JSON.parse(localStorage.getItem('secretgen:prefs:v1') || '{}');
     if (saved.theme === 'light' || saved.theme === 'dark' || saved.theme === 'system') theme = saved.theme;
-    if (saved.accent === 'yellow' || saved.accent === 'blue') accent = saved.accent;
+    if (['yellow', 'blue', 'sea', 'orchid', 'ember', 'rose'].includes(saved.accent)) accent = saved.accent;
   } catch (e) {
     /* storage unavailable or corrupt: defaults */
   }

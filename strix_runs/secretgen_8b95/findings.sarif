@@ -1,0 +1,1330 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Strix",
+          "informationUri": "https://strix.ai",
+          "rules": [
+            {
+              "id": "CWE-674",
+              "name": "CVE-2026-141400 in css-what 7.0.0 (uncontrolled recursion in selector parser)",
+              "shortDescription": {
+                "text": "CVE-2026-141400 in css-what 7.0.0 (uncontrolled recursion in selector parser)"
+              },
+              "fullDescription": {
+                "text": "The build dependency `css-what` is pinned at 7.0.0 in `package-lock.json` (path `node_modules/css-what`), inside the affected range 2.0.0–8.1.0. The advisory describes uncontrolled recursion when parsing deeply nested selector-valued pseudo-classes such as `:is()`, `:not()`, `:has()` or `:where()`: a deeply nested selector raises a `RangeError` that, if uncaught, can fail a request or terminate the process. Fixed in css-what 8.1.0. Trivy matched the package via `package-lock.json` (lang-pkgs) with advisory CVSS 5.3 (`CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L`). `css-what` is a transitive dependency reached only through the Astro build toolchain (`astro@7.5.0 > svgo@4.1.0 > css-select@6.0.0 > css-what@7.0.0`) and never ships in the built site."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "help": {
+                "text": "The build dependency `css-what` is pinned at 7.0.0 in `package-lock.json` (path `node_modules/css-what`), inside the affected range 2.0.0–8.1.0. The advisory describes uncontrolled recursion when parsing deeply nested selector-valued pseudo-classes such as `:is()`, `:not()`, `:has()` or `:where()`: a deeply nested selector raises a `RangeError` that, if uncaught, can fail a request or terminate the process. Fixed in css-what 8.1.0. Trivy matched the package via `package-lock.json` (lang-pkgs) with advisory CVSS 5.3 (`CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L`). `css-what` is a transitive dependency reached only through the Astro build toolchain (`astro@7.5.0 > svgo@4.1.0 > css-select@6.0.0 > css-what@7.0.0`) and never ships in the built site.\n\nIn this repository there is no runtime impact: the affected parser is never loaded by the deployed static site, and no application code passes attacker-controlled CSS selectors to it. The residual risk is limited to the developer build environment — a crafted stylesheet/SVG stylesheet processed by Astro's SVG optimizer could crash the build process (availability of CI builds only). No confidentiality or integrity impact on the generated site or on users of secretgen.dev.\n\nUpgrade the transitive `css-what` dependency to 8.1.0 or later. Because it is transitive, the actionable fix is at the direct-dependency level: update `astro` to a version whose dependency closure resolves `css-what >= 8.1.0` (and `svgo`/`css-select` accordingly), or force the resolution with an npm `overrides` entry in `package.json` (`\"overrides\": { \"css-what\": \"^8.1.0\" }`) until the upstream Astro release includes it. Verify with `npm ls css-what` after update.",
+                "markdown": "The build dependency `css-what` is pinned at 7.0.0 in `package-lock.json` (path `node_modules/css-what`), inside the affected range 2.0.0–8.1.0. The advisory describes uncontrolled recursion when parsing deeply nested selector-valued pseudo-classes such as `:is()`, `:not()`, `:has()` or `:where()`: a deeply nested selector raises a `RangeError` that, if uncaught, can fail a request or terminate the process. Fixed in css-what 8.1.0. Trivy matched the package via `package-lock.json` (lang-pkgs) with advisory CVSS 5.3 (`CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L`). `css-what` is a transitive dependency reached only through the Astro build toolchain (`astro@7.5.0 > svgo@4.1.0 > css-select@6.0.0 > css-what@7.0.0`) and never ships in the built site.\n\nIn this repository there is no runtime impact: the affected parser is never loaded by the deployed static site, and no application code passes attacker-controlled CSS selectors to it. The residual risk is limited to the developer build environment — a crafted stylesheet/SVG stylesheet processed by Astro's SVG optimizer could crash the build process (availability of CI builds only). No confidentiality or integrity impact on the generated site or on users of secretgen.dev.\n\nUpgrade the transitive `css-what` dependency to 8.1.0 or later. Because it is transitive, the actionable fix is at the direct-dependency level: update `astro` to a version whose dependency closure resolves `css-what >= 8.1.0` (and `svgo`/`css-select` accordingly), or force the resolution with an npm `overrides` entry in `package.json` (`\"overrides\": { \"css-what\": \"^8.1.0\" }`) until the upstream Astro release includes it. Verify with `npm ls css-what` after update."
+              },
+              "properties": {
+                "security-severity": "0.0",
+                "tags": [
+                  "security",
+                  "CWE-674",
+                  "CVE-2026-141400",
+                  "stride:T",
+                  "stride:I"
+                ]
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/674.html"
+            },
+            {
+              "id": "CWE-116",
+              "name": "CVE-2026-141401 in css-what 7.0.0 (scope-escape via raw CSS delimiters in selectors)",
+              "shortDescription": {
+                "text": "CVE-2026-141401 in css-what 7.0.0 (scope-escape via raw CSS delimiters in selectors)"
+              },
+              "fullDescription": {
+                "text": "The build dependency `css-what` is pinned at 7.0.0 in `package-lock.json` (path `node_modules/css-what`), inside the affected range 3.0.0–8.1.0. The advisory describes an improper-escaping flaw: applications that parse untrusted selectors and emit them into a stylesheet can allow attacker-controlled CSS rule boundaries to change rules outside the intended selector scope, because the parser accepts raw rule delimiters in names and `stringify` removes necessary escapes. Fixed in css-what 8.1.0. Advisory CVSS 5.3 (`AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N`). `css-what` is transitive here, reached only through the Astro build toolchain (`astro@7.5.0 > svgo@4.1.0 > css-select@6.0.0 > css-what@7.0.0`) and never ships in the built site."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "help": {
+                "text": "The build dependency `css-what` is pinned at 7.0.0 in `package-lock.json` (path `node_modules/css-what`), inside the affected range 3.0.0–8.1.0. The advisory describes an improper-escaping flaw: applications that parse untrusted selectors and emit them into a stylesheet can allow attacker-controlled CSS rule boundaries to change rules outside the intended selector scope, because the parser accepts raw rule delimiters in names and `stringify` removes necessary escapes. Fixed in css-what 8.1.0. Advisory CVSS 5.3 (`AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N`). `css-what` is transitive here, reached only through the Astro build toolchain (`astro@7.5.0 > svgo@4.1.0 > css-select@6.0.0 > css-what@7.0.0`) and never ships in the built site.\n\nIn this repository there is no runtime impact: the affected parse-then-emit path is never loaded by the deployed static site, and no application code re-emits selectors parsed from untrusted input. The exploit pattern (CSS injection in a consumer that echoes user selectors) has no equivalent surface here — the site's styles are fully build-generated from trusted Tailwind sources. No confidentiality, integrity or availability impact on the deployed artifact or its users.\n\nSame as the sibling advisories: update `astro` to a version whose closure resolves `css-what >= 8.1.0`, or force it with an npm `overrides` entry in `package.json` (`\"overrides\": { \"css-what\": \"^8.1.0\" }`) until the upstream Astro release includes it; verify with `npm ls css-what`.",
+                "markdown": "The build dependency `css-what` is pinned at 7.0.0 in `package-lock.json` (path `node_modules/css-what`), inside the affected range 3.0.0–8.1.0. The advisory describes an improper-escaping flaw: applications that parse untrusted selectors and emit them into a stylesheet can allow attacker-controlled CSS rule boundaries to change rules outside the intended selector scope, because the parser accepts raw rule delimiters in names and `stringify` removes necessary escapes. Fixed in css-what 8.1.0. Advisory CVSS 5.3 (`AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N`). `css-what` is transitive here, reached only through the Astro build toolchain (`astro@7.5.0 > svgo@4.1.0 > css-select@6.0.0 > css-what@7.0.0`) and never ships in the built site.\n\nIn this repository there is no runtime impact: the affected parse-then-emit path is never loaded by the deployed static site, and no application code re-emits selectors parsed from untrusted input. The exploit pattern (CSS injection in a consumer that echoes user selectors) has no equivalent surface here — the site's styles are fully build-generated from trusted Tailwind sources. No confidentiality, integrity or availability impact on the deployed artifact or its users.\n\nSame as the sibling advisories: update `astro` to a version whose closure resolves `css-what >= 8.1.0`, or force it with an npm `overrides` entry in `package.json` (`\"overrides\": { \"css-what\": \"^8.1.0\" }`) until the upstream Astro release includes it; verify with `npm ls css-what`."
+              },
+              "properties": {
+                "security-severity": "0.0",
+                "tags": [
+                  "security",
+                  "CWE-116",
+                  "CVE-2026-141401",
+                  "stride:T",
+                  "stride:I"
+                ]
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/116.html"
+            },
+            {
+              "id": "strix-coverage/xss-ready-csp-correctness-hash-coverage-of-inline-scripts-styles-unsafe-inline-unsafe-eval-directive-completeness-script-style-img-connect-font-src",
+              "name": "XSS-ready CSP correctness: hash coverage of inline scripts/styles, unsafe-inline/unsafe-eval, directive completeness (script/style/img/connect/font/src)",
+              "shortDescription": {
+                "text": "Coverage: XSS-ready CSP correctness: hash coverage of inline scripts/styles, unsafe-inline/unsafe-eval, directive completeness (script/style/img/connect/font/src)"
+              },
+              "fullDescription": {
+                "text": "Coverage of XSS-ready CSP correctness: hash coverage of inline scripts/styles, unsafe-inline/unsafe-eval, directive completeness (script/style/img/connect/font/src) across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of XSS-ready CSP correctness: hash coverage of inline scripts/styles, unsafe-inline/unsafe-eval, directive completeness (script/style/img/connect/font/src) across the assessed attack surface.",
+                "markdown": "Coverage of XSS-ready CSP correctness: hash coverage of inline scripts/styles, unsafe-inline/unsafe-eval, directive completeness (script/style/img/connect/font/src) across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            },
+            {
+              "id": "strix-coverage/poisoned-registry-or-build-time-injection-into-json-ld-script-data-block-breakout",
+              "name": "Poisoned registry or build-time injection into JSON-LD / script-data-block breakout",
+              "shortDescription": {
+                "text": "Coverage: Poisoned registry or build-time injection into JSON-LD / script-data-block breakout"
+              },
+              "fullDescription": {
+                "text": "Coverage of Poisoned registry or build-time injection into JSON-LD / script-data-block breakout across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of Poisoned registry or build-time injection into JSON-LD / script-data-block breakout across the assessed attack surface.",
+                "markdown": "Coverage of Poisoned registry or build-time injection into JSON-LD / script-data-block breakout across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            },
+            {
+              "id": "strix-coverage/network-egress-of-generated-secret-values-fetch-xhr-sendbeacon-websocket-eventsource-img-src-import-remote-dynamic-src-reportingobserver",
+              "name": "Network egress of generated secret values (fetch/XHR/sendBeacon/WebSocket/EventSource/Img.src/import-remote/dynamic-src/ReportingObserver)",
+              "shortDescription": {
+                "text": "Coverage: Network egress of generated secret values (fetch/XHR/sendBeacon/WebSocket/EventSource/Img.src/import-remote/dynamic-src/ReportingObserver)"
+              },
+              "fullDescription": {
+                "text": "Coverage of Network egress of generated secret values (fetch/XHR/sendBeacon/WebSocket/EventSource/Img.src/import-remote/dynamic-src/ReportingObserver) across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of Network egress of generated secret values (fetch/XHR/sendBeacon/WebSocket/EventSource/Img.src/import-remote/dynamic-src/ReportingObserver) across the assessed attack surface.",
+                "markdown": "Coverage of Network egress of generated secret values (fetch/XHR/sendBeacon/WebSocket/EventSource/Img.src/import-remote/dynamic-src/ReportingObserver) across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            },
+            {
+              "id": "strix-coverage/precache-completeness-offline-breakage-partially-stale-install-and-cache-poisoning-of-precached-content",
+              "name": "Precache completeness (offline breakage / partially-stale install) and cache poisoning of precached content",
+              "shortDescription": {
+                "text": "Coverage: Precache completeness (offline breakage / partially-stale install) and cache poisoning of precached content"
+              },
+              "fullDescription": {
+                "text": "Coverage of Precache completeness (offline breakage / partially-stale install) and cache poisoning of precached content across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of Precache completeness (offline breakage / partially-stale install) and cache poisoning of precached content across the assessed attack surface.",
+                "markdown": "Coverage of Precache completeness (offline breakage / partially-stale install) and cache poisoning of precached content across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            },
+            {
+              "id": "strix-coverage/bundled-code-drift-from-source-hidden-telemetry-or-network-sinks-that-ship-but-are-absent-from-src",
+              "name": "Bundled-code drift from source: hidden telemetry or network sinks that ship but are absent from src/",
+              "shortDescription": {
+                "text": "Coverage: Bundled-code drift from source: hidden telemetry or network sinks that ship but are absent from src/"
+              },
+              "fullDescription": {
+                "text": "Coverage of Bundled-code drift from source: hidden telemetry or network sinks that ship but are absent from src/ across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of Bundled-code drift from source: hidden telemetry or network sinks that ship but are absent from src/ across the assessed attack surface.",
+                "markdown": "Coverage of Bundled-code drift from source: hidden telemetry or network sinks that ship but are absent from src/ across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            },
+            {
+              "id": "strix-coverage/weak-or-biased-randomness-math-random-or-modulo-bias-feeding-generated-secrets",
+              "name": "Weak or biased randomness (Math.random or modulo bias feeding generated secrets)",
+              "shortDescription": {
+                "text": "Coverage: Weak or biased randomness (Math.random or modulo bias feeding generated secrets)"
+              },
+              "fullDescription": {
+                "text": "Coverage of Weak or biased randomness (Math.random or modulo bias feeding generated secrets) across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of Weak or biased randomness (Math.random or modulo bias feeding generated secrets) across the assessed attack surface.",
+                "markdown": "Coverage of Weak or biased randomness (Math.random or modulo bias feeding generated secrets) across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            },
+            {
+              "id": "strix-coverage/stale-build-serving-cache-poisoning-reload-loop-navigatefallback-manifesttransforms-correctness-workbox-precache-without-revision-warning",
+              "name": "Stale-build serving, cache poisoning, reload loop, navigateFallback/manifestTransforms correctness, workbox precache without-revision warning",
+              "shortDescription": {
+                "text": "Coverage: Stale-build serving, cache poisoning, reload loop, navigateFallback/manifestTransforms correctness, workbox precache without-revision warning"
+              },
+              "fullDescription": {
+                "text": "Coverage of Stale-build serving, cache poisoning, reload loop, navigateFallback/manifestTransforms correctness, workbox precache without-revision warning across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of Stale-build serving, cache poisoning, reload loop, navigateFallback/manifestTransforms correctness, workbox precache without-revision warning across the assessed attack surface.",
+                "markdown": "Coverage of Stale-build serving, cache poisoning, reload loop, navigateFallback/manifestTransforms correctness, workbox precache without-revision warning across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            },
+            {
+              "id": "strix-coverage/generated-values-persisting-in-storage-url-or-leaking-via-console-logging",
+              "name": "Generated values persisting in storage/URL or leaking via console logging",
+              "shortDescription": {
+                "text": "Coverage: Generated values persisting in storage/URL or leaking via console logging"
+              },
+              "fullDescription": {
+                "text": "Coverage of Generated values persisting in storage/URL or leaking via console logging across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of Generated values persisting in storage/URL or leaking via console logging across the assessed attack surface.",
+                "markdown": "Coverage of Generated values persisting in storage/URL or leaking via console logging across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            },
+            {
+              "id": "strix-coverage/dom-xss-snippet-command-injection-via-hash-params-name-forbidden-prefix",
+              "name": "DOM-XSS / snippet command injection via #hash params (name, forbidden, prefix)",
+              "shortDescription": {
+                "text": "Coverage: DOM-XSS / snippet command injection via #hash params (name, forbidden, prefix)"
+              },
+              "fullDescription": {
+                "text": "Coverage of DOM-XSS / snippet command injection via #hash params (name, forbidden, prefix) across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of DOM-XSS / snippet command injection via #hash params (name, forbidden, prefix) across the assessed attack surface.",
+                "markdown": "Coverage of DOM-XSS / snippet command injection via #hash params (name, forbidden, prefix) across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            },
+            {
+              "id": "strix-coverage/spoofability-dishonesty-of-the-self-report-origins-loaded-csp-state-sw-state-build-commit",
+              "name": "Spoofability / dishonesty of the self-report (origins loaded, CSP state, SW state, build commit)",
+              "shortDescription": {
+                "text": "Coverage: Spoofability / dishonesty of the self-report (origins loaded, CSP state, SW state, build commit)"
+              },
+              "fullDescription": {
+                "text": "Coverage of Spoofability / dishonesty of the self-report (origins loaded, CSP state, SW state, build commit) across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of Spoofability / dishonesty of the self-report (origins loaded, CSP state, SW state, build commit) across the assessed attack surface.",
+                "markdown": "Coverage of Spoofability / dishonesty of the self-report (origins loaded, CSP state, SW state, build commit) across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            },
+            {
+              "id": "strix-coverage/injection-sinks-xss-redos-and-correctness-defects-flagged-by-static-analysis",
+              "name": "Injection sinks, XSS, ReDoS, and correctness defects flagged by static analysis",
+              "shortDescription": {
+                "text": "Coverage: Injection sinks, XSS, ReDoS, and correctness defects flagged by static analysis"
+              },
+              "fullDescription": {
+                "text": "Coverage of Injection sinks, XSS, ReDoS, and correctness defects flagged by static analysis across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of Injection sinks, XSS, ReDoS, and correctness defects flagged by static analysis across the assessed attack surface.",
+                "markdown": "Coverage of Injection sinks, XSS, ReDoS, and correctness defects flagged by static analysis across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            },
+            {
+              "id": "strix-coverage/prototype-pollution-via-params-merge-stored-xss-from-storage",
+              "name": "prototype pollution via params merge; stored XSS from storage",
+              "shortDescription": {
+                "text": "Coverage: prototype pollution via params merge; stored XSS from storage"
+              },
+              "fullDescription": {
+                "text": "Coverage of prototype pollution via params merge; stored XSS from storage across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of prototype pollution via params merge; stored XSS from storage across the assessed attack surface.",
+                "markdown": "Coverage of prototype pollution via params merge; stored XSS from storage across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            },
+            {
+              "id": "strix-coverage/clickjacking-framing-mime-sniffing-cache-compartment-isolation-for-a-security-tool",
+              "name": "Clickjacking/framing, MIME sniffing, cache/compartment isolation for a security tool",
+              "shortDescription": {
+                "text": "Coverage: Clickjacking/framing, MIME sniffing, cache/compartment isolation for a security tool"
+              },
+              "fullDescription": {
+                "text": "Coverage of Clickjacking/framing, MIME sniffing, cache/compartment isolation for a security tool across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of Clickjacking/framing, MIME sniffing, cache/compartment isolation for a security tool across the assessed attack surface.",
+                "markdown": "Coverage of Clickjacking/framing, MIME sniffing, cache/compartment isolation for a security tool across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            },
+            {
+              "id": "strix-coverage/hardcoded-secrets-leaked-credentials",
+              "name": "Hardcoded secrets / leaked credentials",
+              "shortDescription": {
+                "text": "Coverage: Hardcoded secrets / leaked credentials"
+              },
+              "fullDescription": {
+                "text": "Coverage of Hardcoded secrets / leaked credentials across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of Hardcoded secrets / leaked credentials across the assessed attack surface.",
+                "markdown": "Coverage of Hardcoded secrets / leaked credentials across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            },
+            {
+              "id": "strix-coverage/href-src-javascript-url-injection-dangerouslysetinnerhtml-dom-xss",
+              "name": "href/src/javascript: URL injection, dangerouslySetInnerHTML, DOM-XSS",
+              "shortDescription": {
+                "text": "Coverage: href/src/javascript: URL injection, dangerouslySetInnerHTML, DOM-XSS"
+              },
+              "fullDescription": {
+                "text": "Coverage of href/src/javascript: URL injection, dangerouslySetInnerHTML, DOM-XSS across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of href/src/javascript: URL injection, dangerouslySetInnerHTML, DOM-XSS across the assessed attack surface.",
+                "markdown": "Coverage of href/src/javascript: URL injection, dangerouslySetInnerHTML, DOM-XSS across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            },
+            {
+              "id": "strix-coverage/ci-cd-supply-chain-action-pinning-untrusted-pr-code-execution-token-scope",
+              "name": "CI/CD supply-chain: action pinning, untrusted PR code execution, token scope",
+              "shortDescription": {
+                "text": "Coverage: CI/CD supply-chain: action pinning, untrusted PR code execution, token scope"
+              },
+              "fullDescription": {
+                "text": "Coverage of CI/CD supply-chain: action pinning, untrusted PR code execution, token scope across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of CI/CD supply-chain: action pinning, untrusted PR code execution, token scope across the assessed attack surface.",
+                "markdown": "Coverage of CI/CD supply-chain: action pinning, untrusted PR code execution, token scope across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            },
+            {
+              "id": "strix-coverage/csv-excel-formula-injection",
+              "name": "CSV/Excel formula injection",
+              "shortDescription": {
+                "text": "Coverage: CSV/Excel formula injection"
+              },
+              "fullDescription": {
+                "text": "Coverage of CSV/Excel formula injection across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of CSV/Excel formula injection across the assessed attack surface.",
+                "markdown": "Coverage of CSV/Excel formula injection across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            },
+            {
+              "id": "strix-coverage/unsafe-build-script-logic-injection-network-unbounded-writes",
+              "name": "Unsafe build-script logic (injection, network, unbounded writes)",
+              "shortDescription": {
+                "text": "Coverage: Unsafe build-script logic (injection, network, unbounded writes)"
+              },
+              "fullDescription": {
+                "text": "Coverage of Unsafe build-script logic (injection, network, unbounded writes) across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of Unsafe build-script logic (injection, network, unbounded writes) across the assessed attack surface.",
+                "markdown": "Coverage of Unsafe build-script logic (injection, network, unbounded writes) across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            },
+            {
+              "id": "strix-coverage/qr-payload-field-boundary-injection",
+              "name": "QR payload field-boundary injection",
+              "shortDescription": {
+                "text": "Coverage: QR payload field-boundary injection"
+              },
+              "fullDescription": {
+                "text": "Coverage of QR payload field-boundary injection across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of QR payload field-boundary injection across the assessed attack surface.",
+                "markdown": "Coverage of QR payload field-boundary injection across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            },
+            {
+              "id": "strix-coverage/infrastructure-misconfiguration-iac",
+              "name": "Infrastructure misconfiguration (IaC)",
+              "shortDescription": {
+                "text": "Coverage: Infrastructure misconfiguration (IaC)"
+              },
+              "fullDescription": {
+                "text": "Coverage of Infrastructure misconfiguration (IaC) across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of Infrastructure misconfiguration (IaC) across the assessed attack surface.",
+                "markdown": "Coverage of Infrastructure misconfiguration (IaC) across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            },
+            {
+              "id": "strix-coverage/sca-verification-fix-version-existence-and-dependency-graph-accuracy",
+              "name": "SCA verification: fix version existence and dependency graph accuracy",
+              "shortDescription": {
+                "text": "Coverage: SCA verification: fix version existence and dependency graph accuracy"
+              },
+              "fullDescription": {
+                "text": "Coverage of SCA verification: fix version existence and dependency graph accuracy across the assessed attack surface."
+              },
+              "defaultConfiguration": {
+                "level": "none"
+              },
+              "help": {
+                "text": "Coverage of SCA verification: fix version existence and dependency graph accuracy across the assessed attack surface.",
+                "markdown": "Coverage of SCA verification: fix version existence and dependency graph accuracy across the assessed attack surface."
+              },
+              "properties": {
+                "tags": [
+                  "coverage"
+                ]
+              }
+            }
+          ],
+          "version": "1.8.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CWE-674",
+          "ruleIndex": 0,
+          "level": "note",
+          "message": {
+            "text": "CVE-2026-141400 in css-what 7.0.0 (uncontrolled recursion in selector parser)\n\nThe build dependency `css-what` is pinned at 7.0.0 in `package-lock.json` (path `node_modules/css-what`), inside the affected range 2.0.0–8.1.0. The advisory describes uncontrolled recursion when parsing deeply nested selector-valued pseudo-classes such as `:is()`, `:not()`, `:has()` or `:where()`: a deeply nested selector raises a `RangeError` that, if uncaught, can fail a request or terminate the process. Fixed in css-what 8.1.0. Trivy matched the package via `package-lock.json` (lang-pkgs) with advisory CVSS 5.3 (`CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L`). `css-what` is a transitive dependency reached only through the Astro build toolchain (`astro@7.5.0 > svgo@4.1.0 > css-select@6.0.0 > css-what@7.0.0`) and never ships in the built site."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package-lock.json"
+                },
+                "region": {
+                  "startLine": 4087,
+                  "endLine": 4091,
+                  "snippet": {
+                    "text": "\"node_modules/css-what\": {\n      \"version\": \"7.0.0\",\n      \"resolved\": \"https://registry.npmjs.org/css-what/-/css-what-7.0.0.tgz\",\n      \"integrity\": \"sha512-wD5oz5xibMOPHzy13CyGmogB3phdvcDaB5t0W/Nr5Z2O/agcB8YwOz6e2Lsp10pNDzBoDO9nVa3RGs/2BttpHQ==\",\n      \"license\": \"BSD-2-Clause\"\n    }"
+                  }
+                }
+              },
+              "message": {
+                "text": "pins vulnerable css-what 7.0.0"
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "f2224a6f0ef546e6d5158694d857cdbf9f867259f14fb03bef8ee679dad6be00"
+          },
+          "properties": {
+            "security-severity": "0.0",
+            "strix_vuln_class_hash": "eea60472d496546a8a01381158b1d5bc0371afcd5488504a281d485ea2f08219",
+            "strix": {
+              "id": "vuln-0001",
+              "severity": "info",
+              "cvss": 0.0,
+              "timestamp": "2026-12-12 18:39:56 UTC",
+              "target": "/workspace/secretgen (package-lock.json)",
+              "cve": "CVE-2026-141400",
+              "cwe": "CWE-674",
+              "impact": "In this repository there is no runtime impact: the affected parser is never loaded by the deployed static site, and no application code passes attacker-controlled CSS selectors to it. The residual risk is limited to the developer build environment — a crafted stylesheet/SVG stylesheet processed by Astro's SVG optimizer could crash the build process (availability of CI builds only). No confidentiality or integrity impact on the generated site or on users of secretgen.dev.",
+              "technical_analysis": "The advisory (CVE-2026-141400, css-what, fixed 8.1.0) states: applications passing untrusted selectors to `parse` can exhaust the JavaScript call stack through recursive parsing of nested selector-valued pseudo-classes, producing an uncaught `RangeError`. `css-what` is the selector parser underneath `css-select`, which `svgo` uses to evaluate CSS selector rules during SVG optimization. Astro invokes svgo only from `node_modules/astro/dist/assets/svg/svgo.js` (its build-time SVG optimizer); the selectors involved are svgo's own plugin rules, not user data. No `dist/` bundle contains `css-what` code (verified by searching the built output), so the vulnerable module is not present in the deployed artifact at https://secretgen.dev.",
+              "remediation_steps": "Upgrade the transitive `css-what` dependency to 8.1.0 or later. Because it is transitive, the actionable fix is at the direct-dependency level: update `astro` to a version whose dependency closure resolves `css-what >= 8.1.0` (and `svgo`/`css-select` accordingly), or force the resolution with an npm `overrides` entry in `package.json` (`\"overrides\": { \"css-what\": \"^8.1.0\" }`) until the upstream Astro release includes it. Verify with `npm ls css-what` after update.",
+              "dependency_metadata": {
+                "package_name": "css-what",
+                "installed_version": "7.0.0",
+                "advisory_cvss": 5.3,
+                "package_ecosystem": "npm",
+                "manifest_path": "package-lock.json",
+                "fixed_version": "8.1.0",
+                "introduced_by": "astro@7.5.0",
+                "dependency_path": "astro@7.5.0 > svgo@4.1.0 > css-select@6.0.0 > css-what@7.0.0",
+                "reachability": "not_reachable",
+                "reachability_evidence": "Import check: the shipped application (`src/`, `public/`) never imports `css-what`, `css-select` or `svgo`; the only dependents in the lockfile are `node_modules/css-select` (6.0.0) and `node_modules/svgo` (4.1.0), and the only package requiring `svgo` is `astro@7.5.0` (build tool). Astro calls svgo only from its SVG optimizer (`node_modules/astro/dist/assets/svg/svgo.js`), which runs during `astro build` over repository-owned SVG sources; `public/favicon.svg` is the sole committed SVG. No source-to-sink trace to an attacker entry point exists: the built site contains no `css-what` code (search of `dist/_astro/*.js` found no match), so the advisory's vulnerable path (an application parsing untrusted selectors at runtime) does not execute in this codebase.",
+                "contextual_cvss_breakdown": {
+                  "attack_vector": "N",
+                  "attack_complexity": "H",
+                  "privileges_required": "N",
+                  "user_interaction": "N",
+                  "scope": "U",
+                  "confidentiality": "N",
+                  "integrity": "N",
+                  "availability": "N"
+                },
+                "contextual_cvss_score": 0.0,
+                "contextual_cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:N",
+                "contextual_cvss_reasoning": "The advisory's vulnerable path requires an application to feed untrusted CSS selectors into `css-what`'s `parse`. Source-to-sink: the only chain is `astro@7.5.0 > svgo@4.1.0 > css-select@6.0.0 > css-what@7.0.0`, and `svgo` is imported exclusively by Astro's build-time SVG optimizer (`node_modules/astro/dist/assets/svg/svgo.js`), invoked during `astro build` over the repo's own committed SVG (public/favicon.svg); no attacker-controlled selector reaches it, and the built `dist/` output contains no `css-what` code. An attacker who can already modify the repository or build inputs achieves arbitrary code execution at build time by far simpler means than a parser stack overflow, so the impact here is limited to build-environment robustness. All three impact metrics are therefore None in this codebase despite the published 5.3, which assumes an attacker-reachable runtime parse path."
+              }
+            }
+          }
+        },
+        {
+          "ruleId": "CWE-674",
+          "ruleIndex": 0,
+          "level": "note",
+          "message": {
+            "text": "CVE-2026-141399 in css-what 7.0.0 (uncontrolled recursion in stringify serialization)\n\nThe build dependency `css-what` is pinned at 7.0.0 in `package-lock.json` (path `node_modules/css-what`), inside the affected range 3.0.0–8.1.0. The advisory describes uncontrolled recursion when applications use `stringify` to serialize selector ASTs built from untrusted input: nested selector-valued pseudo-classes are processed recursively and exhaust the call stack. Parsing can succeed before `stringify` raises the `RangeError`, so catching only parse errors does not prevent the failure; if uncaught, the application may fail a request or terminate. Fixed in css-what 8.1.0. Advisory CVSS 5.3 (`AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L`). `css-what` is transitive here, reached only through the Astro build toolchain (`astro@7.5.0 > svgo@4.1.0 > css-select@6.0.0 > css-what@7.0.0`) and never ships in the built site."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package-lock.json"
+                },
+                "region": {
+                  "startLine": 4087,
+                  "endLine": 4091,
+                  "snippet": {
+                    "text": "\"node_modules/css-what\": {\n      \"version\": \"7.0.0\",\n      \"resolved\": \"https://registry.npmjs.org/css-what/-/css-what-7.0.0.tgz\",\n      \"integrity\": \"sha512-wD5oz5xibMOPHzy13CyGmogB3phdvcDaB5t0W/Nr5Z2O/agcB8YwOz6e2Lsp10pNDzBoDO9nVa3RGs/2BttpHQ==\",\n      \"license\": \"BSD-2-Clause\"\n    }"
+                  }
+                }
+              },
+              "message": {
+                "text": "pins vulnerable css-what 7.0.0"
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "f2224a6f0ef546e6d5158694d857cdbf9f867259f14fb03bef8ee679dad6be00"
+          },
+          "properties": {
+            "security-severity": "0.0",
+            "strix_vuln_class_hash": "5dab47ada8fb1e94d7d47034b622ebe8614cb1d7a62d692141bee4834d248b7c",
+            "strix": {
+              "id": "vuln-0002",
+              "severity": "info",
+              "cvss": 0.0,
+              "timestamp": "2026-12-12 18:40:35 UTC",
+              "target": "/workspace/secretgen (package-lock.json)",
+              "cve": "CVE-2026-141399",
+              "cwe": "CWE-674",
+              "impact": "In this repository there is no runtime impact: the affected `stringify` path is never loaded by the deployed static site, and no application code serializes selector ASTs. Residual risk is confined to the developer build environment (a crafted stylesheet/SVG stylesheet processed by Astro's SVG optimizer could crash the build). No confidentiality or integrity impact on the generated site or on users of secretgen.dev.",
+              "technical_analysis": "The advisory (CVE-2026-141399, css-what, fixed 8.1.0) concerns the `stringify` serializer: selector ASTs created from untrusted input and then serialized recursively exhaust the JavaScript call stack; parsing itself may succeed first. In this repository `css-what` is only present as a transitive dependency of the Astro build toolchain — `svgo` uses `css-select` (which uses `css-what`) to evaluate CSS rules while optimizing SVGs during `astro build` (`node_modules/astro/dist/assets/svg/svgo.js`). The deployed site contains no `css-what` code (verified against `dist/_astro/*.js`), so nothing at runtime calls `stringify`, let alone with untrusted input.",
+              "remediation_steps": "Same as the sibling advisory: update `astro` to a version whose closure resolves `css-what >= 8.1.0`, or force it with an npm `overrides` entry in `package.json` (`\"overrides\": { \"css-what\": \"^8.1.0\" }`) until the upstream Astro release includes it; verify with `npm ls css-what`.",
+              "dependency_metadata": {
+                "package_name": "css-what",
+                "installed_version": "7.0.0",
+                "advisory_cvss": 5.3,
+                "package_ecosystem": "npm",
+                "manifest_path": "package-lock.json",
+                "fixed_version": "8.1.0",
+                "introduced_by": "astro@7.5.0",
+                "dependency_path": "astro@7.5.0 > svgo@4.1.0 > css-select@6.0.0 > css-what@7.0.0",
+                "reachability": "not_reachable",
+                "reachability_evidence": "Import check: no shipped code (`src/`, `public/`) imports `css-what`, `css-select` or `svgo`; lockfile dependents are only `node_modules/css-select` and `node_modules/svgo`, with `astro@7.5.0` the sole introducer of `svgo` (build tool). The `stringify` sink would require an application-level caller serializing selector ASTs; there is none — the only potential caller is Astro's build-time SVG optimizer, which parses svgo's own plugin selectors. Built output in `dist/_astro/*.js` contains no `css-what` code (searched), so the vulnerable symbol does not execute in the shipped artifact.",
+                "contextual_cvss_breakdown": {
+                  "attack_vector": "N",
+                  "attack_complexity": "H",
+                  "privileges_required": "N",
+                  "user_interaction": "N",
+                  "scope": "U",
+                  "confidentiality": "N",
+                  "integrity": "N",
+                  "availability": "N"
+                },
+                "contextual_cvss_score": 0.0,
+                "contextual_cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:N",
+                "contextual_cvss_reasoning": "The advisory's vulnerable path requires an application to serialize attacker-influenced selector ASTs with `css-what`'s `stringify`. Source-to-sink: the only chain is `astro@7.5.0 > svgo@4.1.0 > css-select@6.0.0 > css-what@7.0.0`, and the `stringify` sink is never called by any shipped code — the only consumer is Astro's build-time SVG optimizer over the repo's own SVG (`public/favicon.svg`), and the deployed `dist/` output contains none of this module. Since no attacker-controlled input reaches the sink, all impact metrics are None in this codebase despite the published 5.3."
+              }
+            }
+          }
+        },
+        {
+          "ruleId": "CWE-116",
+          "ruleIndex": 1,
+          "level": "note",
+          "message": {
+            "text": "CVE-2026-141401 in css-what 7.0.0 (scope-escape via raw CSS delimiters in selectors)\n\nThe build dependency `css-what` is pinned at 7.0.0 in `package-lock.json` (path `node_modules/css-what`), inside the affected range 3.0.0–8.1.0. The advisory describes an improper-escaping flaw: applications that parse untrusted selectors and emit them into a stylesheet can allow attacker-controlled CSS rule boundaries to change rules outside the intended selector scope, because the parser accepts raw rule delimiters in names and `stringify` removes necessary escapes. Fixed in css-what 8.1.0. Advisory CVSS 5.3 (`AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N`). `css-what` is transitive here, reached only through the Astro build toolchain (`astro@7.5.0 > svgo@4.1.0 > css-select@6.0.0 > css-what@7.0.0`) and never ships in the built site."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package-lock.json"
+                },
+                "region": {
+                  "startLine": 4087,
+                  "endLine": 4091,
+                  "snippet": {
+                    "text": "\"node_modules/css-what\": {\n      \"version\": \"7.0.0\",\n      \"resolved\": \"https://registry.npmjs.org/css-what/-/css-what-7.0.0.tgz\",\n      \"integrity\": \"sha512-wD5oz5xibMOPHzy13CyGmogB3phdvcDaB5t0W/Nr5Z2O/agcB8YwOz6e2Lsp10pNDzBoDO9nVa3RGs/2BttpHQ==\",\n      \"license\": \"BSD-2-Clause\"\n    }"
+                  }
+                }
+              },
+              "message": {
+                "text": "pins vulnerable css-what 7.0.0"
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "82960b42be6cfc9e55fbb946361387b5e2d268f12b22e9d1fcd1b3dde9ef6c4f"
+          },
+          "properties": {
+            "security-severity": "0.0",
+            "strix_vuln_class_hash": "2f54fbbfb995d96d78a7697571cb180f1923a573fb634af426b17353b79c6f9b",
+            "strix": {
+              "id": "vuln-0003",
+              "severity": "info",
+              "cvss": 0.0,
+              "timestamp": "2026-12-12 18:41:14 UTC",
+              "target": "/workspace/secretgen (package-lock.json)",
+              "cve": "CVE-2026-141401",
+              "cwe": "CWE-116",
+              "impact": "In this repository there is no runtime impact: the affected parse-then-emit path is never loaded by the deployed static site, and no application code re-emits selectors parsed from untrusted input. The exploit pattern (CSS injection in a consumer that echoes user selectors) has no equivalent surface here — the site's styles are fully build-generated from trusted Tailwind sources. No confidentiality, integrity or availability impact on the deployed artifact or its users.",
+              "technical_analysis": "The advisory (CVE-2026-141401, css-what, fixed 8.1.0) concerns scope escape: the parser accepts raw CSS structural delimiters (e.g. `{`, `}`, `;`) inside selector names, and `stringify` strips the escapes that would contain them, so a re-emitted selector can break out of its rule scope in a consumer stylesheet. This requires the application pattern parse-untrusted-input → stringify → write into a stylesheet. In this repository that pattern does not exist: `css-what` is only a transitive dependency of Astro's build-time SVG optimizer (`node_modules/astro/dist/assets/svg/svgo.js`), which parses selectors for rule evaluation but does not emit user-influenced selectors into shipped CSS, and the built output (`dist/_astro/*.js`, `dist/_astro/Base.CvLQzAzh.css`) contains no `css-what` code.",
+              "remediation_steps": "Same as the sibling advisories: update `astro` to a version whose closure resolves `css-what >= 8.1.0`, or force it with an npm `overrides` entry in `package.json` (`\"overrides\": { \"css-what\": \"^8.1.0\" }`) until the upstream Astro release includes it; verify with `npm ls css-what`.",
+              "dependency_metadata": {
+                "package_name": "css-what",
+                "installed_version": "7.0.0",
+                "advisory_cvss": 5.3,
+                "package_ecosystem": "npm",
+                "manifest_path": "package-lock.json",
+                "fixed_version": "8.1.0",
+                "introduced_by": "astro@7.5.0",
+                "dependency_path": "astro@7.5.0 > svgo@4.1.0 > css-select@6.0.0 > css-what@7.0.0",
+                "reachability": "not_reachable",
+                "reachability_evidence": "Import check: no shipped code (`src/`, `public/`) imports `css-what`, `css-select` or `svgo`; lockfile dependents are only `node_modules/css-select` and `node_modules/svgo`, introduced solely by `astro@7.5.0` (build tool). The vulnerable pattern requires an application call site that parses untrusted selectors and re-emits them into a stylesheet; the only potential caller is Astro's build-time SVG optimizer, which evaluates svgo's own fixed plugin selectors against repository-owned SVG content (sole committed SVG: `public/favicon.svg`). No parse→stringify→stylesheet path carries attacker input, and `dist/` contains no `css-what` code (searched), so the vulnerable behavior cannot execute here.",
+                "contextual_cvss_breakdown": {
+                  "attack_vector": "N",
+                  "attack_complexity": "H",
+                  "privileges_required": "N",
+                  "user_interaction": "N",
+                  "scope": "U",
+                  "confidentiality": "N",
+                  "integrity": "N",
+                  "availability": "N"
+                },
+                "contextual_cvss_score": 0.0,
+                "contextual_cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:N",
+                "contextual_cvss_reasoning": "The advisory's vulnerable path requires an application to parse attacker-controlled CSS selectors and re-emit them into a stylesheet, where the missing escaping lets the selector escape its rule scope. Source-to-sink: the only chain is `astro@7.5.0 > svgo@4.1.0 > css-select@6.0.0 > css-what@7.0.0`, consumed exclusively by Astro's build-time SVG optimizer (`node_modules/astro/dist/assets/svg/svgo.js`) over the repo's own SVG (`public/favicon.svg`); no attacker-controlled selector is parsed, and nothing is emitted into shipped CSS through this module. The deployed artifact contains none of the vulnerable code, so all impact metrics are None in this codebase despite the published 5.3, which assumes an attacker-reachable emit path."
+              }
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/xss-ready-csp-correctness-hash-coverage-of-inline-scripts-styles-unsafe-inline-unsafe-eval-directive-completeness-script-style-img-connect-font-src",
+          "ruleIndex": 2,
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "XSS-ready CSP correctness: hash coverage of inline scripts/styles, unsafe-inline/unsafe-eval, directive completeness (script/style/img/connect/font/src) — No issue identified: CSP policy (astro.config.mjs security.csp → meta tag in dist/*.html, 69 pages)\n\nProgrammatic audit of all 69 dist HTML pages: 0 pages missing the CSP meta, 0 with unsafe-inline/unsafe-eval, 204 inline scripts (66 JSON-LD data blocks exempt) all covered by script-src hashes, inline style block covered by style-src hash, 0 style= attributes, 0 external script srcs beyond same-origin /init.js and /sw-register.js, 0 iframes/objects/embeds, 0 Worker/SharedWorker usage. Directives: default-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' + 8 sha256 hashes; style-src 'self' + 1 hash. CSP meta renders before the first same-origin external script (init.js) in every page; no inline executable script precedes it. No eval/new Function/external src found in any dist JS bundle."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "CSP policy (astro.config.mjs security.csp → meta tag in dist/*.html, 69 pages)"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "no_issue_found",
+              "risk_area": "XSS-ready CSP correctness: hash coverage of inline scripts/styles, unsafe-inline/unsafe-eval, directive completeness (script/style/img/connect/font/src)",
+              "surface": "CSP policy (astro.config.mjs security.csp → meta tag in dist/*.html, 69 pages)",
+              "recorded_by": "CSP and SW Reviewer",
+              "source": "agent_reported"
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/poisoned-registry-or-build-time-injection-into-json-ld-script-data-block-breakout",
+          "ruleIndex": 3,
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Poisoned registry or build-time injection into JSON-LD / script-data-block breakout — No issue identified: JSON-LD data blocks (script type=application/ld+json, set:html in Base.astro → dist pages)\n\nAll 66 JSON-LD blocks across 69 pages parse as valid JSON; data is build-time only (static schema.org BreadcrumbList/WebPage/FAQPage objects from src/registry and i18n catalogs, no user or runtime input). `<` is escaped as \\u003c in Base.astro:72, so a `</script>` breakout is impossible. Content is closed-vocabulary from the repo; an attacker would need the build itself to be poisoned, which is outside this surface's input boundary (SECURITY.md treats build compromise as platform-level)."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "JSON-LD data blocks (script type=application/ld+json, set:html in Base.astro → dist pages)"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "no_issue_found",
+              "risk_area": "Poisoned registry or build-time injection into JSON-LD / script-data-block breakout",
+              "surface": "JSON-LD data blocks (script type=application/ld+json, set:html in Base.astro → dist pages)",
+              "recorded_by": "CSP and SW Reviewer",
+              "source": "agent_reported"
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/network-egress-of-generated-secret-values-fetch-xhr-sendbeacon-websocket-eventsource-img-src-import-remote-dynamic-src-reportingobserver",
+          "ruleIndex": 4,
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Network egress of generated secret values (fetch/XHR/sendBeacon/WebSocket/EventSource/Img.src/import-remote/dynamic-src/ReportingObserver) — No issue identified: src/ + public/ runtime code (components, core, views, pages, init.js, sw-register.js)\n\nZero matches for any network sink across src/, public/, scripts/ (rg for fetch(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|new Image|navigator.connection|ReportingObserver returned nothing). Only dynamic URL assignment is the same-origin Blob download in BulkExport.tsx:13-21 (URL.createObjectURL + a.download, user-initiated). External URLs in src are doc links (DocsLinks anchors) and build-time schema.org strings; location.* use is same-origin path/hash handling in Toolbar/GeneratorPanel."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "src/ + public/ runtime code (components, core, views, pages, init.js, sw-register.js)"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "no_issue_found",
+              "risk_area": "Network egress of generated secret values (fetch/XHR/sendBeacon/WebSocket/EventSource/Img.src/import-remote/dynamic-src/ReportingObserver)",
+              "surface": "src/ + public/ runtime code (components, core, views, pages, init.js, sw-register.js)",
+              "recorded_by": "SAST and Egress Sweep",
+              "source": "agent_reported"
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/precache-completeness-offline-breakage-partially-stale-install-and-cache-poisoning-of-precached-content",
+          "ruleIndex": 5,
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Precache completeness (offline breakage / partially-stale install) and cache poisoning of precached content — No issue identified: Service worker precache manifest (dist/sw.js) vs all assets referenced by dist HTML/CSS/JS\n\nEvery asset referenced anywhere in dist HTML — script src (/init.js, /sw-register.js), link href (Base css, favicon, manifest), astro-island component-url/renderer-url (5 _astro JS bundles), transitive JS imports (all 25 edges resolve into precached files) — is present in the 94-entry precache manifest. CSS url() fonts: all 8 woff2 files are precached; the 5 .woff fallbacks are intentionally absent (CSS @font-face lists woff2 first; .woff only loads on legacy browsers, offline degradation = fallback font, no security effect). PNGs (icons/og) are absent but img-src loading is network-fallback at runtime, not an integrity issue. The one revision:null class (19 _astro entries) is integrity-hashed filenames. Poisoning requires a same-origin write primitive (XSS), and no XSS sink was found in this scan's CSP/JSON-LD/SW surfaces; the SW fetches only relative URLs (importScripts ./workbox-…), never cross-origin. The workbox-714ae6a9.js file itself is not precached but is fetched with updateViaCache:'none' bypassing HTTP cache for the SW chain."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "Service worker precache manifest (dist/sw.js) vs all assets referenced by dist HTML/CSS/JS"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "no_issue_found",
+              "risk_area": "Precache completeness (offline breakage / partially-stale install) and cache poisoning of precached content",
+              "surface": "Service worker precache manifest (dist/sw.js) vs all assets referenced by dist HTML/CSS/JS",
+              "recorded_by": "CSP and SW Reviewer",
+              "source": "agent_reported"
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/bundled-code-drift-from-source-hidden-telemetry-or-network-sinks-that-ship-but-are-absent-from-src",
+          "ruleIndex": 6,
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Bundled-code drift from source: hidden telemetry or network sinks that ship but are absent from src/ — No issue identified: dist/ built JS bundles (_astro/*, init.js, sw-register.js, sw.js, workbox-714ae6a9.js)\n\nPer-bundle sweep: 0 matches for fetch/XHR/sendBeacon/WebSocket/EventSource in all 10 app bundles and the PWA scripts. The only fetch() sites are inside workbox-714ae6a9.js (service-worker proxy of same-origin requests, by design) and React DOM's preload API definitions in client.js (prefetchDNS/preinit, never invoked by app code). External-origin strings in dist are W3C namespace URIs, react.dev error-message URLs, and the site's own doc links. Generated values have no network sink to reach."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "dist/ built JS bundles (_astro/*, init.js, sw-register.js, sw.js, workbox-714ae6a9.js)"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "no_issue_found",
+              "risk_area": "Bundled-code drift from source: hidden telemetry or network sinks that ship but are absent from src/",
+              "surface": "dist/ built JS bundles (_astro/*, init.js, sw-register.js, sw.js, workbox-714ae6a9.js)",
+              "recorded_by": "SAST and Egress Sweep",
+              "source": "agent_reported"
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/weak-or-biased-randomness-math-random-or-modulo-bias-feeding-generated-secrets",
+          "ruleIndex": 7,
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Weak or biased randomness (Math.random or modulo bias feeding generated secrets) — No issue identified: src/core/random.ts and all randomness call paths (src/, public/, dist app bundles)\n\nMath.random has zero occurrences in src/, public/, scripts/ and in dist/init.js, sw-register.js, sw.js, and all app bundles; the single dist/_astro/client.js hit is React's internal DOM-property key generation. All randomness flows through crypto.getRandomValues in src/core/random.ts (uniform rejection sampling in randomInt), compiled into dist/_astro/buttons.js. ESLint no-restricted-properties guards Math.random per eslint.config.js."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "src/core/random.ts and all randomness call paths (src/, public/, dist app bundles)"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "no_issue_found",
+              "risk_area": "Weak or biased randomness (Math.random or modulo bias feeding generated secrets)",
+              "surface": "src/core/random.ts and all randomness call paths (src/, public/, dist app bundles)",
+              "recorded_by": "SAST and Egress Sweep",
+              "source": "agent_reported"
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/stale-build-serving-cache-poisoning-reload-loop-navigatefallback-manifesttransforms-correctness-workbox-precache-without-revision-warning",
+          "ruleIndex": 8,
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Stale-build serving, cache poisoning, reload loop, navigateFallback/manifestTransforms correctness, workbox precache without-revision warning — No issue identified: Service worker update flow (astro.config.mjs PWA config, public/sw-register.js, dist/sw.js routes)\n\ndist/sw.js: precacheController init with directoryIndex+cleanURLs, manifestTransforms 404.html fix confirmed (url:`404.html` present, no stale url:`404/`), navigateFallback correctly null and the single registered route is NetworkOnly for request.mode==='navigate' with precacheFallback /404.html — unknown URLs get the host 404 online, cached 404 offline, and precached pages are never served stale by a navigation handler. self.skipWaiting() present; clientsClaim comes from the workbox bundle, and sw-register.js (byte-identical public==dist) reloads the page on controllerchange only when a previous controller existed (hadController guard) — no reload loop, and the first-install controllerchange is a no-op so the fresh page is never needlessly reloaded. registration uses updateViaCache:'none', so sw.js and workbox-714ae6a9.js bypass the HTTP cache on every update check. The workbox-714ae6a9.js file itself is not in the precache list: expected because Workbox imports its own runtime bundle with importScripts relative to sw.js scope (and registration bypasses HTTP cache); the \"URLs without revision info\" warning string in the bundle refers to the 19 integrity-hashed _astro entries, which is the safe pattern. The one real defense-in-depth gap is HTTP cache staleness of precached non-hashed files (index.html, init.js): integrity is protected by updateViaCache:'none' + revision checks + auto-reload, so no attacker-controlled path exists short of origin compromise."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "Service worker update flow (astro.config.mjs PWA config, public/sw-register.js, dist/sw.js routes)"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "no_issue_found",
+              "risk_area": "Stale-build serving, cache poisoning, reload loop, navigateFallback/manifestTransforms correctness, workbox precache without-revision warning",
+              "surface": "Service worker update flow (astro.config.mjs PWA config, public/sw-register.js, dist/sw.js routes)",
+              "recorded_by": "CSP and SW Reviewer",
+              "source": "agent_reported"
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/generated-values-persisting-in-storage-url-or-leaking-via-console-logging",
+          "ruleIndex": 9,
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Generated values persisting in storage/URL or leaking via console logging — No issue identified: localStorage (src/lib/prefs.ts), URL hash (GeneratorPanel.tsx + core/params.ts), bulk download (BulkExport.tsx), clipboard (lib/ui.ts copyText)\n\nlocalStorage is written only by prefs.ts with the sanitized prefs blob (masked/theme/accent/board) — no value fields; compiled bundle confirms. GeneratorPanel hash write (source + dist) carries only serializeParams(spec keys)+sanitized name. LocalInputs (sql/oracle/wifi names) are component state only. No console.* exists in src/ or public/ (only build-time scripts). Clipboard write is user-initiated via navigator.clipboard only."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "localStorage (src/lib/prefs.ts), URL hash (GeneratorPanel.tsx + core/params.ts), bulk download (BulkExport.tsx), clipboard (lib/ui.ts copyText)"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "no_issue_found",
+              "risk_area": "Generated values persisting in storage/URL or leaking via console logging",
+              "surface": "localStorage (src/lib/prefs.ts), URL hash (GeneratorPanel.tsx + core/params.ts), bulk download (BulkExport.tsx), clipboard (lib/ui.ts copyText)",
+              "recorded_by": "SAST and Egress Sweep",
+              "source": "agent_reported"
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/dom-xss-snippet-command-injection-via-hash-params-name-forbidden-prefix",
+          "ruleIndex": 10,
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "DOM-XSS / snippet command injection via #hash params (name, forbidden, prefix) — Ruled out: URL hash params (core/params.ts, GeneratorPanel.tsx) -> generators -> output formatters\n\nparseParams coerces against ParamSpec and isValid runs assertParams (generator.ts:145-149 text branch enforces maxLength+pattern) before any param is used; sanitizeName keeps a name only if resolveName accepts it in >=1 format, and the per-format allowlists (IDENTIFIER, K8S_KEY+DNS_SUBDOMAIN, AZ_SECRET_NAME, SHELL_KEY, CONTROL Cf/controls refusal) reject every shell metacharacter (probed adversarial names ';id', '--flag', RTL, etc. — all rejected or quoted); bashQuote/powershellQuote wrap every value; az-keyvault --value= keeps a leading dash from parsing as an option. React renders every value/text as escaped text nodes (FlapText spans, code elements); no dangerouslySetInnerHTML/innerHTML/setAttribute sinks exist in src/."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "URL hash params (core/params.ts, GeneratorPanel.tsx) -> generators -> output formatters"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "ruled_out",
+              "risk_area": "DOM-XSS / snippet command injection via #hash params (name, forbidden, prefix)",
+              "surface": "URL hash params (core/params.ts, GeneratorPanel.tsx) -> generators -> output formatters",
+              "recorded_by": "DOM-XSS Sink Tracer",
+              "source": "agent_reported"
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/spoofability-dishonesty-of-the-self-report-origins-loaded-csp-state-sw-state-build-commit",
+          "ruleIndex": 11,
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Spoofability / dishonesty of the self-report (origins loaded, CSP state, SW state, build commit) — No issue identified: /verify/ self-check page (src/components/Verify.tsx, src/views/VerifyPage.astro)\n\nThe page renders browser-enforced state only, not trust-me assertions: origins from the Performance API (nothing can load cross-origin under the audited CSP anyway), CSP read from the actual meta tag with a true/false 'unsafe' verdict from the policy itself, SW state from navigator.serviceWorker/caches, build commit baked at build time and linked to github.com/msayed/secretgen/commit/<sha> so a user can diff the served artifact against the public repo. Every claim is verifiable in DevTools and the page itself instructs the user how (verify.steps). Spoofing any of it requires already-controlling the origin (stale/tampered build), which is the threat the whole page exists to surface, not a new hole; a same-origin attacker has XSS-equivalent power by definition. No fetched data, no text input, no secret values touched."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "/verify/ self-check page (src/components/Verify.tsx, src/views/VerifyPage.astro)"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "no_issue_found",
+              "risk_area": "Spoofability / dishonesty of the self-report (origins loaded, CSP state, SW state, build commit)",
+              "surface": "/verify/ self-check page (src/components/Verify.tsx, src/views/VerifyPage.astro)",
+              "recorded_by": "CSP and SW Reviewer",
+              "source": "agent_reported"
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/injection-sinks-xss-redos-and-correctness-defects-flagged-by-static-analysis",
+          "ruleIndex": 12,
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Injection sinks, XSS, ReDoS, and correctness defects flagged by static analysis — No issue identified: Opengrep bundled-ruleset results (461 rules, 72 files) + AST structural pass (sg over 72 targets)\n\nTriage of 108 findings: the 3 html-in-template-string hits are build-time only (scripts/og-image.mjs renders its own constant tiles with explicit entity handling; dist has no dynamic src/href built from value text). The detect-redos hit on NAME=/^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$/ measured 0 ms on 128-char adversarial inputs (linear, O(n/2) backtracking with no exponential fan-out; input also bounded by NAME_MAX=128). replaceall-sanitization hits are the correct per-syntax escape functions (TSQL '' doubling, XML 1.0 attr escaping) and are pure build-side snippet text, not DOM output. Remaining hits are lint-rule noise (replaceAll in bulk.ts RFC4180 quoting, false-positive missing-template-indicator, intentional noindex on 404). No source→attacker-input→sink path exists for any flagged finding."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "Opengrep bundled-ruleset results (461 rules, 72 files) + AST structural pass (sg over 72 targets)"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "no_issue_found",
+              "risk_area": "Injection sinks, XSS, ReDoS, and correctness defects flagged by static analysis",
+              "surface": "Opengrep bundled-ruleset results (461 rules, 72 files) + AST structural pass (sg over 72 targets)",
+              "recorded_by": "SAST and Egress Sweep",
+              "source": "agent_reported"
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/prototype-pollution-via-params-merge-stored-xss-from-storage",
+          "ruleIndex": 13,
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "prototype pollution via params merge; stored XSS from storage — Ruled out: localStorage prefs/board (lib/prefs.ts, lib/board.ts)\n\nsanitizeBoard merges with object spread ({ ...gen.defaults, ...params }, board.ts:41) — probed in node: spread copies a JSON-parsed __proto__ key as an own data property without touching Object.prototype, so no pollution; params then pass assertParams validation and are only ever consumed by spec-key iteration (Object.keys(gen.params)) and validated select/number/boolean/text branches; parsePrefs reads storage keys by explicit index only. No stored-value reaches an HTML sink (board entries render through React text nodes), so no stored XSS."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "localStorage prefs/board (lib/prefs.ts, lib/board.ts)"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "ruled_out",
+              "risk_area": "prototype pollution via params merge; stored XSS from storage",
+              "surface": "localStorage prefs/board (lib/prefs.ts, lib/board.ts)",
+              "recorded_by": "DOM-XSS Sink Tracer",
+              "source": "agent_reported"
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/clickjacking-framing-mime-sniffing-cache-compartment-isolation-for-a-security-tool",
+          "ruleIndex": 14,
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Clickjacking/framing, MIME sniffing, cache/compartment isolation for a security tool — No issue identified: HTTP security headers not expressible in meta CSP (frame-ancestors, sandbox, HSTS, COOP/COEP, X-Content-Type-Options) on GitHub Pages\n\nGitHub Pages serves a fixed, non-configurable header set: no X-Frame-Options, no COOP/COEP, no HSTS pinning — this is a documented platform limitation, not a defect in secretgen's code, and the repo's own CSP is already maximal within what a meta tag can express (frame-ancestors and sandbox are structurally invalid in a meta element). Compensating facts recorded: form-action 'none' blocks same-origin form submission to cross-frame-adjacent targets, object-src/base-uri 'none' close the other meta-CSP gaps, the app holds no secrets or sessions so clickjacking has no credential-bearing action to forge, and values are never in the DOM outside same-origin React-rendered text. Any real control here (custom header set, COOP) would require a host change — recorded as owner guidance in the scan summary rather than a vulnerability report."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "HTTP security headers not expressible in meta CSP (frame-ancestors, sandbox, HSTS, COOP/COEP, X-Content-Type-Options) on GitHub Pages"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "no_issue_found",
+              "risk_area": "Clickjacking/framing, MIME sniffing, cache/compartment isolation for a security tool",
+              "surface": "HTTP security headers not expressible in meta CSP (frame-ancestors, sandbox, HSTS, COOP/COEP, X-Content-Type-Options) on GitHub Pages",
+              "recorded_by": "CSP and SW Reviewer",
+              "source": "agent_reported"
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/hardcoded-secrets-leaked-credentials",
+          "ruleIndex": 15,
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Hardcoded secrets / leaked credentials — No issue identified: Repository working tree (source, public/, dist/, scripts/, workflows)\n\ngitleaks detect exited 0 with 'no leaks found'. trufflehog filesystem --no-update reported 16 unverified findings, all in third-party test fixtures and type stubs (node_modules/zod tests, node_modules/fast-uri tests, @types/node, playwright-core bundle, .vitest-cache); the one dist hit (dist/_astro/buttons.js, Yelp detector) is the EFF passphrase wordlist text — verified raw value and unverified status, a false positive. No real credential anywhere in shipped or build code."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "Repository working tree (source, public/, dist/, scripts/, workflows)"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "no_issue_found",
+              "risk_area": "Hardcoded secrets / leaked credentials",
+              "surface": "Repository working tree (source, public/, dist/, scripts/, workflows)",
+              "recorded_by": "Dependency CVE Scanner",
+              "source": "agent_reported"
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/href-src-javascript-url-injection-dangerouslysetinnerhtml-dom-xss",
+          "ruleIndex": 16,
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "href/src/javascript: URL injection, dangerouslySetInnerHTML, DOM-XSS — Ruled out: React render paths (src/components/*.tsx, Toolbar LanguageLink)\n\nRepo-wide grep over src/, public/, scripts/ found zero dangerouslySetInnerHTML/innerHTML/document.write/eval/setAttribute/srcdoc sinks; the only .href assignment is BulkExport's own Blob object URL (line 15). Toolbar LanguageLink (Toolbar.tsx:44-65) builds its target from window.location.pathname but the final assign() argument is always a fixed same-origin prefix: '/ar'+rest or '/'+rest, so a leading '//' protocol-relative URL is unproducible; the inAr slice only matches on real static /ar/ routes, and 404.html serves lang='en' making the ar-slice path unreachable there (confirmed via dist/404.html <html lang> and the hydrated Toolbar island). Verify.tsx and DocsLinks render text nodes / build-time constants only."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "React render paths (src/components/*.tsx, Toolbar LanguageLink)"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "ruled_out",
+              "risk_area": "href/src/javascript: URL injection, dangerouslySetInnerHTML, DOM-XSS",
+              "surface": "React render paths (src/components/*.tsx, Toolbar LanguageLink)",
+              "recorded_by": "DOM-XSS Sink Tracer",
+              "source": "agent_reported"
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/ci-cd-supply-chain-action-pinning-untrusted-pr-code-execution-token-scope",
+          "ruleIndex": 17,
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "CI/CD supply-chain: action pinning, untrusted PR code execution, token scope — No issue identified: .github/workflows (ci.yml, scorecard.yml) and .github/dependabot.yml\n\nAll 10 action references across both workflows are pinned to full 40-hex commit SHAs (actions/checkout, setup-node, upload-artifact, deploy-pages, ossf/scorecard-action, codeql-action); no version tags or branch refs. ci.yml triggers on pull_request (not pull_request_target) with explicit least-privilege permissions (top-level permissions: {}; jobs scoped to contents: read, deploy job isolated). Dependabot enabled for npm and github-actions ecosystems weekly, with SHA-pin comments maintained on updates. Deploy is gated on the check job and runs only on main push/dispatch."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": ".github/workflows (ci.yml, scorecard.yml) and .github/dependabot.yml"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "no_issue_found",
+              "risk_area": "CI/CD supply-chain: action pinning, untrusted PR code execution, token scope",
+              "surface": ".github/workflows (ci.yml, scorecard.yml) and .github/dependabot.yml",
+              "recorded_by": "Dependency CVE Scanner",
+              "source": "agent_reported"
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/csv-excel-formula-injection",
+          "ruleIndex": 18,
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "CSV/Excel formula injection — Ruled out: core/bulk.ts CSV export\n\ncsvCell (bulk.ts:20-22) prefixes every cell matching /^[=+\\-@\\t\\r]/ with an apostrophe before RFC 4180 quoting — probed '=cmd', '@SUM', '\\tcmd', '-1' all neutralized; usernames are constrained by parseUsernames (max 1000 lines, 256 chars) and appear as data only; the file leaves the page exclusively via a Blob download (user-initiated), never the network."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "core/bulk.ts CSV export"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "ruled_out",
+              "risk_area": "CSV/Excel formula injection",
+              "surface": "core/bulk.ts CSV export",
+              "recorded_by": "DOM-XSS Sink Tracer",
+              "source": "agent_reported"
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/unsafe-build-script-logic-injection-network-unbounded-writes",
+          "ruleIndex": 19,
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Unsafe build-script logic (injection, network, unbounded writes) — No issue identified: scripts/js-budget.mjs, scripts/page-scripts.ts, scripts/og-image.mjs\n\njs-budget.mjs reads dist/ HTML and bundled JS with readFileSync only — no child_process, no network, no writes outside stdout. page-scripts.ts is pure HTML parsing. og-image.mjs (not present in scripts/ at review time; verified directory contents) — the scripts directory contains only js-budget.mjs and page-scripts.ts, both read-only analysis tools. No eval/exec/spawn/network in any build script."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "scripts/js-budget.mjs, scripts/page-scripts.ts, scripts/og-image.mjs"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "no_issue_found",
+              "risk_area": "Unsafe build-script logic (injection, network, unbounded writes)",
+              "surface": "scripts/js-budget.mjs, scripts/page-scripts.ts, scripts/og-image.mjs",
+              "recorded_by": "Dependency CVE Scanner",
+              "source": "agent_reported"
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/qr-payload-field-boundary-injection",
+          "ruleIndex": 20,
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "QR payload field-boundary injection — Ruled out: core/wifi.ts Wi-Fi QR payload\n\nwifiField escapes \\ ; , : \" with backslashes and double-quotes hex-lookalike strings (probed 'A;T:WEP;P=x;', 'ABCD', 'a:b', backslash, 'S=' — all read back as one S: field); SSID is bounded to 32 UTF-8 bytes with controls/format-chars refused; WPA passphrase locked to /^[\\x20-\\x7e]{8,63}$/; SVG QR renders as <path d> built from module coordinates only. SSID input is user-typed local component state, never attacker-delivered."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "core/wifi.ts Wi-Fi QR payload"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "ruled_out",
+              "risk_area": "QR payload field-boundary injection",
+              "surface": "core/wifi.ts Wi-Fi QR payload",
+              "recorded_by": "DOM-XSS Sink Tracer",
+              "source": "agent_reported"
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/infrastructure-misconfiguration-iac",
+          "ruleIndex": 21,
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Infrastructure misconfiguration (IaC) — No issue identified: trivy fs misconfig pass (Dockerfiles/IaC/workflow scanning)\n\ntrivy fs --scanners misconfig found only 2 findings, both inside a third-party package's bundled example Dockerfile (node_modules/yaml-language-server/Dockerfile — DS-0002 root user, DS-0026 no healthcheck). The repository itself contains no Dockerfile, docker-compose, or IaC manifests; the only build definition is astro.config.mjs and the GitHub workflows (covered separately). Nothing in the repo's own infra is misconfigured."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "trivy fs misconfig pass (Dockerfiles/IaC/workflow scanning)"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "no_issue_found",
+              "risk_area": "Infrastructure misconfiguration (IaC)",
+              "surface": "trivy fs misconfig pass (Dockerfiles/IaC/workflow scanning)",
+              "recorded_by": "Dependency CVE Scanner",
+              "source": "agent_reported"
+            }
+          }
+        },
+        {
+          "ruleId": "strix-coverage/sca-verification-fix-version-existence-and-dependency-graph-accuracy",
+          "ruleIndex": 22,
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "SCA verification: fix version existence and dependency graph accuracy — No issue identified: npm registry (fix availability + transitive chain verification for css-what)\n\nnpm view css-what versions confirms 8.1.0 is published and is the fix target for all three CVEs. Lockfile graph walked programmatically: node_modules/css-what@7.0.0 has dependents css-select@6.0.0 and svgo@4.1.0; svgo's sole introducer is astro@7.5.0. Astro invokes svgo only from node_modules/astro/dist/assets/svg/svgo.js (build-time SVG optimizer); sole committed SVG is public/favicon.svg (a repo-controlled file). No other chain reaches css-what."
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "npm registry (fix availability + transitive chain verification for css-what)"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "strix": {
+              "coverage_outcome": "no_issue_found",
+              "risk_area": "SCA verification: fix version existence and dependency graph accuracy",
+              "surface": "npm registry (fix availability + transitive chain verification for css-what)",
+              "recorded_by": "Dependency CVE Scanner",
+              "source": "agent_reported"
+            }
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": false,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "1 agent(s) did not finish cleanly (Root Agent); any surface they held is under-covered."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

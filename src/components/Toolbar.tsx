@@ -6,7 +6,8 @@ import { ACCENTS, THEMES, usePrefs } from '../lib/prefs';
 import { useTheme } from '../lib/theme';
 import { BASE, generatorHref, isTypingTarget } from '../lib/ui';
 import { generators } from '../registry';
-import { toolbarControl, toolbarLangCell, toolbarRow, toolbarSearch } from './buttons';
+import { toolbarControl, toolbarLinks, toolbarRow, toolbarSearch } from './buttons';
+import { CloseIcon, GitHubIcon } from './icons';
 
 /** Header controls: search, screen-share mode, appearance and language. */
 export default function Toolbar() {
@@ -17,7 +18,17 @@ export default function Toolbar() {
       <Search />
       <MaskToggle />
       <AppearanceMenu />
-      <div className={toolbarLangCell}>
+      <div className={toolbarLinks}>
+        <a
+          href="https://github.com/msayed/secretgen"
+          target="_blank"
+          rel="noopener noreferrer"
+          className={toolbarControl}
+          aria-label={t('nav.github')}
+          title={t('nav.github')}
+        >
+          <GitHubIcon />
+        </a>
         <LanguageLink />
       </div>
     </div>
@@ -69,10 +80,14 @@ function LanguageLink() {
 }
 
 function AppearanceMenu() {
-  const { prefs, setTheme, setAccent } = usePrefs();
+  const { prefs, setTheme, setAccent, resetAppearance } = usePrefs();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const panelId = useId();
+  const close = () => {
+    setOpen(false);
+    root.current?.querySelector<HTMLButtonElement>('button[aria-expanded]')?.focus();
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -90,8 +105,7 @@ function AppearanceMenu() {
       onKeyDown={(e) => {
         if (e.key === 'Escape' && open) {
           e.stopPropagation();
-          setOpen(false);
-          root.current?.querySelector<HTMLButtonElement>('button[aria-expanded]')?.focus();
+          close();
         }
       }}
     >
@@ -99,9 +113,16 @@ function AppearanceMenu() {
         {t('appearance.title')}
       </button>
       {open && (
-        <div id={panelId} className="absolute end-0 top-full z-20 mt-1 flex w-64 flex-col gap-4 rounded-lg border border-border bg-surface-raised p-pad">
+        <div id={panelId} className="fixed inset-x-0 bottom-0 z-40 flex max-h-[90dvh] flex-col gap-4 overflow-y-auto rounded-t-2xl border border-border bg-surface p-pad shadow-2xl sm:absolute sm:inset-x-auto sm:end-0 sm:top-full sm:bottom-auto sm:mt-2 sm:max-h-[calc(100dvh-9rem)] sm:w-96 sm:rounded-xl">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-bold">{t('appearance.title')}</h2>
+            <button type="button" className="grid size-9 place-items-center rounded-md hover:bg-surface-raised" aria-label={t('ui.close')} onClick={close}><CloseIcon /></button>
+          </div>
           <Choice legend={t('appearance.theme')} name="theme" value={prefs.theme} options={THEMES} prefix="theme" onPick={setTheme} />
           <Choice legend={t('appearance.accent')} name="accent" value={prefs.accent} options={ACCENTS} prefix="accent" onPick={setAccent} />
+          <button type="button" onClick={resetAppearance} className="min-h-10 border-t border-border pt-2 text-start text-sm hover:text-accent-fg">
+            <span aria-hidden="true">↺</span> {t('appearance.restore')}
+          </button>
         </div>
       )}
     </div>
@@ -110,14 +131,21 @@ function AppearanceMenu() {
 
 function Choice<T extends string>({ legend, name, value, options, prefix, onPick }: { legend: string; name: string; value: T; options: readonly T[]; prefix: string; onPick(v: T): void }) {
   return (
-    <fieldset className="flex flex-col gap-1">
-      <legend className="mb-1 text-sm text-muted">{legend}</legend>
-      {options.map((o) => (
-        <label key={o} className="flex min-h-9 items-center gap-2 text-sm">
-          <input type="radio" name={name} className="size-4 accent-accent-fg" checked={value === o} onChange={() => onPick(o)} />
-          {t(`${prefix}.${o}`)}
-        </label>
-      ))}
+    <fieldset>
+      <legend className={name === 'theme' ? 'sr-only' : 'mb-2 font-semibold'}>{legend}</legend>
+      {name === 'accent' && <p className="mb-3 text-sm text-muted">{t('appearance.saved')}</p>}
+      <div className={name === 'theme' ? 'grid grid-cols-3 gap-1' : 'grid grid-cols-2 gap-2'}>
+        {options.map((o) => (
+          <label key={o} className={name === 'theme' ? 'relative mode-option' : 'relative palette-option'}>
+            <input type="radio" name={name} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" checked={value === o} onChange={() => onPick(o)} />
+            {name === 'accent' && <span aria-hidden="true" className="palette-strip" data-swatch={o} />}
+            <span className="flex items-center justify-between gap-1">
+              {t(`${prefix}.${o}`)}
+              {name === 'accent' && value === o && <span aria-hidden="true" className="text-accent-fg">✓</span>}
+            </span>
+          </label>
+        ))}
+      </div>
     </fieldset>
   );
 }

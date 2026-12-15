@@ -1,0 +1,200 @@
+[
+  {
+    "id": "vuln-0001",
+    "title": "CVE-2026-141400 in css-what 7.0.0 (uncontrolled recursion in selector parser)",
+    "severity": "info",
+    "timestamp": "2026-12-12 18:39:56 UTC",
+    "description": "The build dependency `css-what` is pinned at 7.0.0 in `package-lock.json` (path `node_modules/css-what`), inside the affected range 2.0.0–8.1.0. The advisory describes uncontrolled recursion when parsing deeply nested selector-valued pseudo-classes such as `:is()`, `:not()`, `:has()` or `:where()`: a deeply nested selector raises a `RangeError` that, if uncaught, can fail a request or terminate the process. Fixed in css-what 8.1.0. Trivy matched the package via `package-lock.json` (lang-pkgs) with advisory CVSS 5.3 (`CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L`). `css-what` is a transitive dependency reached only through the Astro build toolchain (`astro@7.5.0 > svgo@4.1.0 > css-select@6.0.0 > css-what@7.0.0`) and never ships in the built site.",
+    "impact": "In this repository there is no runtime impact: the affected parser is never loaded by the deployed static site, and no application code passes attacker-controlled CSS selectors to it. The residual risk is limited to the developer build environment — a crafted stylesheet/SVG stylesheet processed by Astro's SVG optimizer could crash the build process (availability of CI builds only). No confidentiality or integrity impact on the generated site or on users of secretgen.dev.",
+    "target": "/workspace/secretgen (package-lock.json)",
+    "technical_analysis": "The advisory (CVE-2026-141400, css-what, fixed 8.1.0) states: applications passing untrusted selectors to `parse` can exhaust the JavaScript call stack through recursive parsing of nested selector-valued pseudo-classes, producing an uncaught `RangeError`. `css-what` is the selector parser underneath `css-select`, which `svgo` uses to evaluate CSS selector rules during SVG optimization. Astro invokes svgo only from `node_modules/astro/dist/assets/svg/svgo.js` (its build-time SVG optimizer); the selectors involved are svgo's own plugin rules, not user data. No `dist/` bundle contains `css-what` code (verified by searching the built output), so the vulnerable module is not present in the deployed artifact at https://secretgen.dev.",
+    "remediation_steps": "Upgrade the transitive `css-what` dependency to 8.1.0 or later. Because it is transitive, the actionable fix is at the direct-dependency level: update `astro` to a version whose dependency closure resolves `css-what >= 8.1.0` (and `svgo`/`css-select` accordingly), or force the resolution with an npm `overrides` entry in `package.json` (`\"overrides\": { \"css-what\": \"^8.1.0\" }`) until the upstream Astro release includes it. Verify with `npm ls css-what` after update.",
+    "evidence": "**Advisory evidence:** `CVE-2026-141400` applies to `css-what` at installed version `7.0.0`. The advisory is fixed in `8.1.0`.\n\n**Transitive dependency:** introduced by the direct dependency `astro@7.5.0`.\n\n**Dependency chain:** `astro@7.5.0 > svgo@4.1.0 > css-select@6.0.0 > css-what@7.0.0`\n\n**Usage analysis:** the package is loaded, but this advisory's vulnerable code does not run here. Import check: the shipped application (`src/`, `public/`) never imports `css-what`, `css-select` or `svgo`; the only dependents in the lockfile are `node_modules/css-select` (6.0.0) and `node_modules/svgo` (4.1.0), and the only package requiring `svgo` is `astro@7.5.0` (build tool). Astro calls svgo only from its SVG optimizer (`node_modules/astro/dist/assets/svg/svgo.js`), which runs during `astro build` over repository-owned SVG sources; `public/favicon.svg` is the sole committed SVG. No source-to-sink trace to an attacker entry point exists: the built site contains no `css-what` code (search of `dist/_astro/*.js` found no match), so the advisory's vulnerable path (an application parsing untrusted selectors at runtime) does not execute in this codebase.",
+    "assumptions": "Verified against the official CVE record (cveawg.mitre.org, fetched live) and the lockfile; trivy DB scan independently matched the same package/version. The web search tool was unavailable in this environment, so GHSA IDs were not collected; the NVD/MITRE record was used instead. Build environment is Node 24 with npm ci from the lockfile; no runtime dependency on css-what exists.",
+    "fix_effort": "low",
+    "cvss": 0.0,
+    "cve": "CVE-2026-141400",
+    "cwe": "CWE-674",
+    "code_locations": [
+      {
+        "file": "package-lock.json",
+        "start_line": 4087,
+        "end_line": 4091,
+        "snippet": "\"node_modules/css-what\": {\n      \"version\": \"7.0.0\",\n      \"resolved\": \"https://registry.npmjs.org/css-what/-/css-what-7.0.0.tgz\",\n      \"integrity\": \"sha512-wD5oz5xibMOPHzy13CyGmogB3phdvcDaB5t0W/Nr5Z2O/agcB8YwOz6e2Lsp10pNDzBoDO9nVa3RGs/2BttpHQ==\",\n      \"license\": \"BSD-2-Clause\"\n    }",
+        "label": "pins vulnerable css-what 7.0.0"
+      }
+    ],
+    "finding_class": "dependency_cve",
+    "dependency_metadata": {
+      "package_name": "css-what",
+      "installed_version": "7.0.0",
+      "advisory_cvss": 5.3,
+      "package_ecosystem": "npm",
+      "manifest_path": "package-lock.json",
+      "fixed_version": "8.1.0",
+      "introduced_by": "astro@7.5.0",
+      "dependency_path": "astro@7.5.0 > svgo@4.1.0 > css-select@6.0.0 > css-what@7.0.0",
+      "reachability": "not_reachable",
+      "reachability_evidence": "Import check: the shipped application (`src/`, `public/`) never imports `css-what`, `css-select` or `svgo`; the only dependents in the lockfile are `node_modules/css-select` (6.0.0) and `node_modules/svgo` (4.1.0), and the only package requiring `svgo` is `astro@7.5.0` (build tool). Astro calls svgo only from its SVG optimizer (`node_modules/astro/dist/assets/svg/svgo.js`), which runs during `astro build` over repository-owned SVG sources; `public/favicon.svg` is the sole committed SVG. No source-to-sink trace to an attacker entry point exists: the built site contains no `css-what` code (search of `dist/_astro/*.js` found no match), so the advisory's vulnerable path (an application parsing untrusted selectors at runtime) does not execute in this codebase.",
+      "contextual_cvss_breakdown": {
+        "attack_vector": "N",
+        "attack_complexity": "H",
+        "privileges_required": "N",
+        "user_interaction": "N",
+        "scope": "U",
+        "confidentiality": "N",
+        "integrity": "N",
+        "availability": "N"
+      },
+      "contextual_cvss_score": 0.0,
+      "contextual_cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:N",
+      "contextual_cvss_reasoning": "The advisory's vulnerable path requires an application to feed untrusted CSS selectors into `css-what`'s `parse`. Source-to-sink: the only chain is `astro@7.5.0 > svgo@4.1.0 > css-select@6.0.0 > css-what@7.0.0`, and `svgo` is imported exclusively by Astro's build-time SVG optimizer (`node_modules/astro/dist/assets/svg/svgo.js`), invoked during `astro build` over the repo's own committed SVG (public/favicon.svg); no attacker-controlled selector reaches it, and the built `dist/` output contains no `css-what` code. An attacker who can already modify the repository or build inputs achieves arbitrary code execution at build time by far simpler means than a parser stack overflow, so the impact here is limited to build-environment robustness. All three impact metrics are therefore None in this codebase despite the published 5.3, which assumes an attacker-reachable runtime parse path."
+    },
+    "agent_id": "a6f5bd6f",
+    "agent_name": "Dependency CVE Scanner",
+    "update_history": [
+      {
+        "timestamp": "2026-12-12 18:45:21 UTC",
+        "fields": [
+          "code_locations"
+        ],
+        "reason": "Corrected the code_locations line range: the css-what pin in package-lock.json sits at lines 4087-4091, not 3486-3493 as first filed (initial line numbers were wrong). Snippet and integrity hash updated to the verbatim file content.",
+        "agent_id": "a6f5bd6f",
+        "agent_name": "Dependency CVE Scanner"
+      }
+    ],
+    "updated_at": "2026-12-12 18:45:21 UTC"
+  },
+  {
+    "id": "vuln-0002",
+    "title": "CVE-2026-141399 in css-what 7.0.0 (uncontrolled recursion in stringify serialization)",
+    "severity": "info",
+    "timestamp": "2026-12-12 18:40:35 UTC",
+    "description": "The build dependency `css-what` is pinned at 7.0.0 in `package-lock.json` (path `node_modules/css-what`), inside the affected range 3.0.0–8.1.0. The advisory describes uncontrolled recursion when applications use `stringify` to serialize selector ASTs built from untrusted input: nested selector-valued pseudo-classes are processed recursively and exhaust the call stack. Parsing can succeed before `stringify` raises the `RangeError`, so catching only parse errors does not prevent the failure; if uncaught, the application may fail a request or terminate. Fixed in css-what 8.1.0. Advisory CVSS 5.3 (`AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L`). `css-what` is transitive here, reached only through the Astro build toolchain (`astro@7.5.0 > svgo@4.1.0 > css-select@6.0.0 > css-what@7.0.0`) and never ships in the built site.",
+    "impact": "In this repository there is no runtime impact: the affected `stringify` path is never loaded by the deployed static site, and no application code serializes selector ASTs. Residual risk is confined to the developer build environment (a crafted stylesheet/SVG stylesheet processed by Astro's SVG optimizer could crash the build). No confidentiality or integrity impact on the generated site or on users of secretgen.dev.",
+    "target": "/workspace/secretgen (package-lock.json)",
+    "technical_analysis": "The advisory (CVE-2026-141399, css-what, fixed 8.1.0) concerns the `stringify` serializer: selector ASTs created from untrusted input and then serialized recursively exhaust the JavaScript call stack; parsing itself may succeed first. In this repository `css-what` is only present as a transitive dependency of the Astro build toolchain — `svgo` uses `css-select` (which uses `css-what`) to evaluate CSS rules while optimizing SVGs during `astro build` (`node_modules/astro/dist/assets/svg/svgo.js`). The deployed site contains no `css-what` code (verified against `dist/_astro/*.js`), so nothing at runtime calls `stringify`, let alone with untrusted input.",
+    "remediation_steps": "Same as the sibling advisory: update `astro` to a version whose closure resolves `css-what >= 8.1.0`, or force it with an npm `overrides` entry in `package.json` (`\"overrides\": { \"css-what\": \"^8.1.0\" }`) until the upstream Astro release includes it; verify with `npm ls css-what`.",
+    "evidence": "**Advisory evidence:** `CVE-2026-141399` applies to `css-what` at installed version `7.0.0`. The advisory is fixed in `8.1.0`.\n\n**Transitive dependency:** introduced by the direct dependency `astro@7.5.0`.\n\n**Dependency chain:** `astro@7.5.0 > svgo@4.1.0 > css-select@6.0.0 > css-what@7.0.0`\n\n**Usage analysis:** the package is loaded, but this advisory's vulnerable code does not run here. Import check: no shipped code (`src/`, `public/`) imports `css-what`, `css-select` or `svgo`; lockfile dependents are only `node_modules/css-select` and `node_modules/svgo`, with `astro@7.5.0` the sole introducer of `svgo` (build tool). The `stringify` sink would require an application-level caller serializing selector ASTs; there is none — the only potential caller is Astro's build-time SVG optimizer, which parses svgo's own plugin selectors. Built output in `dist/_astro/*.js` contains no `css-what` code (searched), so the vulnerable symbol does not execute in the shipped artifact.",
+    "assumptions": "Verified against the official CVE record (cveawg.mitre.org, fetched live) and the lockfile; trivy DB scan independently matched the same package/version. The web search tool was unavailable in this environment, so GHSA IDs were not collected. This sibling CVE affects a different code path (`stringify`) than CVE-2026-141400 (`parse`) in the same package, so it is reported separately.",
+    "fix_effort": "low",
+    "cvss": 0.0,
+    "cve": "CVE-2026-141399",
+    "cwe": "CWE-674",
+    "code_locations": [
+      {
+        "file": "package-lock.json",
+        "start_line": 4087,
+        "end_line": 4091,
+        "snippet": "\"node_modules/css-what\": {\n      \"version\": \"7.0.0\",\n      \"resolved\": \"https://registry.npmjs.org/css-what/-/css-what-7.0.0.tgz\",\n      \"integrity\": \"sha512-wD5oz5xibMOPHzy13CyGmogB3phdvcDaB5t0W/Nr5Z2O/agcB8YwOz6e2Lsp10pNDzBoDO9nVa3RGs/2BttpHQ==\",\n      \"license\": \"BSD-2-Clause\"\n    }",
+        "label": "pins vulnerable css-what 7.0.0"
+      }
+    ],
+    "finding_class": "dependency_cve",
+    "dependency_metadata": {
+      "package_name": "css-what",
+      "installed_version": "7.0.0",
+      "advisory_cvss": 5.3,
+      "package_ecosystem": "npm",
+      "manifest_path": "package-lock.json",
+      "fixed_version": "8.1.0",
+      "introduced_by": "astro@7.5.0",
+      "dependency_path": "astro@7.5.0 > svgo@4.1.0 > css-select@6.0.0 > css-what@7.0.0",
+      "reachability": "not_reachable",
+      "reachability_evidence": "Import check: no shipped code (`src/`, `public/`) imports `css-what`, `css-select` or `svgo`; lockfile dependents are only `node_modules/css-select` and `node_modules/svgo`, with `astro@7.5.0` the sole introducer of `svgo` (build tool). The `stringify` sink would require an application-level caller serializing selector ASTs; there is none — the only potential caller is Astro's build-time SVG optimizer, which parses svgo's own plugin selectors. Built output in `dist/_astro/*.js` contains no `css-what` code (searched), so the vulnerable symbol does not execute in the shipped artifact.",
+      "contextual_cvss_breakdown": {
+        "attack_vector": "N",
+        "attack_complexity": "H",
+        "privileges_required": "N",
+        "user_interaction": "N",
+        "scope": "U",
+        "confidentiality": "N",
+        "integrity": "N",
+        "availability": "N"
+      },
+      "contextual_cvss_score": 0.0,
+      "contextual_cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:N",
+      "contextual_cvss_reasoning": "The advisory's vulnerable path requires an application to serialize attacker-influenced selector ASTs with `css-what`'s `stringify`. Source-to-sink: the only chain is `astro@7.5.0 > svgo@4.1.0 > css-select@6.0.0 > css-what@7.0.0`, and the `stringify` sink is never called by any shipped code — the only consumer is Astro's build-time SVG optimizer over the repo's own SVG (`public/favicon.svg`), and the deployed `dist/` output contains none of this module. Since no attacker-controlled input reaches the sink, all impact metrics are None in this codebase despite the published 5.3."
+    },
+    "agent_id": "a6f5bd6f",
+    "agent_name": "Dependency CVE Scanner",
+    "update_history": [
+      {
+        "timestamp": "2026-12-12 18:46:21 UTC",
+        "fields": [
+          "code_locations"
+        ],
+        "reason": "Corrected the code_locations line range: the css-what pin in package-lock.json sits at lines 4087-4091, not 3486-3493 as first filed (initial line numbers were wrong). Snippet and integrity hash updated to the verbatim file content.",
+        "agent_id": "a6f5bd6f",
+        "agent_name": "Dependency CVE Scanner"
+      }
+    ],
+    "updated_at": "2026-12-12 18:46:21 UTC"
+  },
+  {
+    "id": "vuln-0003",
+    "title": "CVE-2026-141401 in css-what 7.0.0 (scope-escape via raw CSS delimiters in selectors)",
+    "severity": "info",
+    "timestamp": "2026-12-12 18:41:14 UTC",
+    "description": "The build dependency `css-what` is pinned at 7.0.0 in `package-lock.json` (path `node_modules/css-what`), inside the affected range 3.0.0–8.1.0. The advisory describes an improper-escaping flaw: applications that parse untrusted selectors and emit them into a stylesheet can allow attacker-controlled CSS rule boundaries to change rules outside the intended selector scope, because the parser accepts raw rule delimiters in names and `stringify` removes necessary escapes. Fixed in css-what 8.1.0. Advisory CVSS 5.3 (`AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N`). `css-what` is transitive here, reached only through the Astro build toolchain (`astro@7.5.0 > svgo@4.1.0 > css-select@6.0.0 > css-what@7.0.0`) and never ships in the built site.",
+    "impact": "In this repository there is no runtime impact: the affected parse-then-emit path is never loaded by the deployed static site, and no application code re-emits selectors parsed from untrusted input. The exploit pattern (CSS injection in a consumer that echoes user selectors) has no equivalent surface here — the site's styles are fully build-generated from trusted Tailwind sources. No confidentiality, integrity or availability impact on the deployed artifact or its users.",
+    "target": "/workspace/secretgen (package-lock.json)",
+    "technical_analysis": "The advisory (CVE-2026-141401, css-what, fixed 8.1.0) concerns scope escape: the parser accepts raw CSS structural delimiters (e.g. `{`, `}`, `;`) inside selector names, and `stringify` strips the escapes that would contain them, so a re-emitted selector can break out of its rule scope in a consumer stylesheet. This requires the application pattern parse-untrusted-input → stringify → write into a stylesheet. In this repository that pattern does not exist: `css-what` is only a transitive dependency of Astro's build-time SVG optimizer (`node_modules/astro/dist/assets/svg/svgo.js`), which parses selectors for rule evaluation but does not emit user-influenced selectors into shipped CSS, and the built output (`dist/_astro/*.js`, `dist/_astro/Base.CvLQzAzh.css`) contains no `css-what` code.",
+    "remediation_steps": "Same as the sibling advisories: update `astro` to a version whose closure resolves `css-what >= 8.1.0`, or force it with an npm `overrides` entry in `package.json` (`\"overrides\": { \"css-what\": \"^8.1.0\" }`) until the upstream Astro release includes it; verify with `npm ls css-what`.",
+    "evidence": "**Advisory evidence:** `CVE-2026-141401` applies to `css-what` at installed version `7.0.0`. The advisory is fixed in `8.1.0`.\n\n**Transitive dependency:** introduced by the direct dependency `astro@7.5.0`.\n\n**Dependency chain:** `astro@7.5.0 > svgo@4.1.0 > css-select@6.0.0 > css-what@7.0.0`\n\n**Usage analysis:** the package is loaded, but this advisory's vulnerable code does not run here. Import check: no shipped code (`src/`, `public/`) imports `css-what`, `css-select` or `svgo`; lockfile dependents are only `node_modules/css-select` and `node_modules/svgo`, introduced solely by `astro@7.5.0` (build tool). The vulnerable pattern requires an application call site that parses untrusted selectors and re-emits them into a stylesheet; the only potential caller is Astro's build-time SVG optimizer, which evaluates svgo's own fixed plugin selectors against repository-owned SVG content (sole committed SVG: `public/favicon.svg`). No parse→stringify→stylesheet path carries attacker input, and `dist/` contains no `css-what` code (searched), so the vulnerable behavior cannot execute here.",
+    "assumptions": "Verified against the official CVE record (cveawg.mitre.org, fetched live) and the lockfile; trivy DB scan independently matched the same package/version. The web search tool was unavailable in this environment, so GHSA IDs were not collected. This CVE's flaw (escaping on emit, CWE-116) is distinct from the two recursion CVEs (CWE-674) in the same package, so it is reported separately.",
+    "fix_effort": "low",
+    "cvss": 0.0,
+    "cve": "CVE-2026-141401",
+    "cwe": "CWE-116",
+    "code_locations": [
+      {
+        "file": "package-lock.json",
+        "start_line": 4087,
+        "end_line": 4091,
+        "snippet": "\"node_modules/css-what\": {\n      \"version\": \"7.0.0\",\n      \"resolved\": \"https://registry.npmjs.org/css-what/-/css-what-7.0.0.tgz\",\n      \"integrity\": \"sha512-wD5oz5xibMOPHzy13CyGmogB3phdvcDaB5t0W/Nr5Z2O/agcB8YwOz6e2Lsp10pNDzBoDO9nVa3RGs/2BttpHQ==\",\n      \"license\": \"BSD-2-Clause\"\n    }",
+        "label": "pins vulnerable css-what 7.0.0"
+      }
+    ],
+    "finding_class": "dependency_cve",
+    "dependency_metadata": {
+      "package_name": "css-what",
+      "installed_version": "7.0.0",
+      "advisory_cvss": 5.3,
+      "package_ecosystem": "npm",
+      "manifest_path": "package-lock.json",
+      "fixed_version": "8.1.0",
+      "introduced_by": "astro@7.5.0",
+      "dependency_path": "astro@7.5.0 > svgo@4.1.0 > css-select@6.0.0 > css-what@7.0.0",
+      "reachability": "not_reachable",
+      "reachability_evidence": "Import check: no shipped code (`src/`, `public/`) imports `css-what`, `css-select` or `svgo`; lockfile dependents are only `node_modules/css-select` and `node_modules/svgo`, introduced solely by `astro@7.5.0` (build tool). The vulnerable pattern requires an application call site that parses untrusted selectors and re-emits them into a stylesheet; the only potential caller is Astro's build-time SVG optimizer, which evaluates svgo's own fixed plugin selectors against repository-owned SVG content (sole committed SVG: `public/favicon.svg`). No parse→stringify→stylesheet path carries attacker input, and `dist/` contains no `css-what` code (searched), so the vulnerable behavior cannot execute here.",
+      "contextual_cvss_breakdown": {
+        "attack_vector": "N",
+        "attack_complexity": "H",
+        "privileges_required": "N",
+        "user_interaction": "N",
+        "scope": "U",
+        "confidentiality": "N",
+        "integrity": "N",
+        "availability": "N"
+      },
+      "contextual_cvss_score": 0.0,
+      "contextual_cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:N",
+      "contextual_cvss_reasoning": "The advisory's vulnerable path requires an application to parse attacker-controlled CSS selectors and re-emit them into a stylesheet, where the missing escaping lets the selector escape its rule scope. Source-to-sink: the only chain is `astro@7.5.0 > svgo@4.1.0 > css-select@6.0.0 > css-what@7.0.0`, consumed exclusively by Astro's build-time SVG optimizer (`node_modules/astro/dist/assets/svg/svgo.js`) over the repo's own SVG (`public/favicon.svg`); no attacker-controlled selector is parsed, and nothing is emitted into shipped CSS through this module. The deployed artifact contains none of the vulnerable code, so all impact metrics are None in this codebase despite the published 5.3, which assumes an attacker-reachable emit path."
+    },
+    "agent_id": "a6f5bd6f",
+    "agent_name": "Dependency CVE Scanner",
+    "update_history": [
+      {
+        "timestamp": "2026-12-12 18:46:51 UTC",
+        "fields": [
+          "code_locations"
+        ],
+        "reason": "Corrected the code_locations line range: the css-what pin in package-lock.json sits at lines 4087-4091, not 3486-3493 as first filed (initial line numbers were wrong). Snippet and integrity hash updated to the verbatim file content.",
+        "agent_id": "a6f5bd6f",
+        "agent_name": "Dependency CVE Scanner"
+      }
+    ],
+    "updated_at": "2026-12-12 18:46:51 UTC"
+  }
+]

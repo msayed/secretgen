@@ -1,22 +1,24 @@
 import { useRef, useState } from 'react';
 import { t } from '../i18n';
-import { addEntry, defaultBoard, moveEntry, removeEntry, updateEntry } from '../lib/board';
-import { usePrefs } from '../lib/prefs';
+import { moveEntry, removeEntry, updateEntry } from '../lib/board';
+import { initialBoard, presetNames, usePrefs } from '../lib/prefs';
 import { useCopy, useKey } from '../lib/ui';
-import { generators, getGenerator } from '../registry';
+import Library from './Library';
+import Tools from './Tools';
+import { getGenerator } from '../registry';
 import CardMenu from './CardMenu';
 import GeneratorCard, { COLLECT_EVENT, COPY_EVENT } from './GeneratorCard';
 import type { CollectDetail } from './GeneratorCard';
 import { GripIcon } from './icons';
-import { textButton } from './buttons';
+import { boardGrid, primaryButton, textButton } from './buttons';
 
 const button = textButton;
 const DRAG_TYPE = 'application/x-secretgen-card';
 
 export default function Board() {
-  const { prefs, setBoard } = usePrefs();
+  const { prefs, setBoard, switchPreset } = usePrefs();
   const [nonce, setNonce] = useState(0);
-  const [adding, setAdding] = useState(false);
+  const [panel, setPanel] = useState<'library' | 'tools' | null>(null);
   const [dragId, setDragId] = useState<string | null>(null);
   const [overId, setOverId] = useState<string | null>(null);
   const { status, copy, message } = useCopy();
@@ -39,53 +41,48 @@ export default function Board() {
   useKey('r', regenerateAll);
   useKey('c', copyFocusedCard);
 
-  const available = generators.filter((g) => !board.some((e) => e.id === g.id));
-
   return (
     <div ref={root} className="flex flex-col gap-gutter">
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 max-sm:[&>button]:flex-1 max-sm:[&>button]:basis-2/5">
+        <button type="button" className={primaryButton} aria-expanded={panel === 'library'} aria-controls={panel === 'library' ? 'add-panel' : undefined}
+          onClick={() => setPanel(panel === 'library' ? null : 'library')}>
+          <span aria-hidden="true">+</span>{t('action.addGenerator')}
+        </button>
         <button type="button" className={button} onClick={regenerateAll}>
           {t('action.regenerateAll')}
         </button>
         <button type="button" className={button} onClick={copyAll} disabled={board.length === 0}>
           {t('action.copyAll')}
         </button>
-        <button type="button" className={button} aria-expanded={adding} aria-controls="add-panel" onClick={() => setAdding((v) => !v)}>
-          {t('action.addGenerator')}
+        <button type="button" className={button} aria-expanded={panel === 'tools'} onClick={() => setPanel(panel === 'tools' ? null : 'tools')}>
+          {t('tools.title')}
         </button>
-        <button type="button" className={button} onClick={() => setBoard(defaultBoard())}>
-          {t('action.resetBoard')}
-        </button>
-        <span role="status" aria-live="polite" className={`text-sm ${status === 'failed' ? 'text-danger' : 'text-success'}`}>
+        <div className="ms-auto flex flex-wrap items-center justify-between gap-2 max-sm:basis-full">
+          <label className="flex items-center gap-2 text-sm text-muted">
+            {t('preset.title')}
+            <select className={button + ' text-fg'} value={prefs.preset} onChange={(e) => {
+              const name = presetNames.find((item) => item === e.target.value);
+              if (name) switchPreset(name);
+            }}>
+              {presetNames.map((name) => <option key={name} value={name}>{t('preset.' + name)}</option>)}
+            </select>
+          </label>
+          <button type="button" className="min-h-9 px-1 text-sm text-muted hover:text-danger" onClick={() => {
+            if (window.confirm(t('preset.reset'))) setBoard(initialBoard(prefs.preset));
+          }}>{t('action.resetBoard')}</button>
+        </div>
+        <span role="status" aria-live="polite" className={`empty:hidden text-sm ${status === 'failed' ? 'text-danger' : 'text-success'}`}>
           {message}
         </span>
       </div>
 
-      {adding && (
-        <section id="add-panel" aria-labelledby="add-title" className="rounded-lg border border-border bg-surface p-pad">
-          <h2 id="add-title" className="mb-2 text-lg font-semibold">
-            {t('board.addTitle')}
-          </h2>
-          {available.length === 0 ? (
-            <p className="text-sm text-muted">{t('board.allPinned')}</p>
-          ) : (
-            <ul className="flex flex-wrap gap-2">
-              {available.map((g) => (
-                <li key={g.id}>
-                  <button type="button" className={button} onClick={() => setBoard(addEntry(board, g.id))}>
-                    {t(g.titleKey)}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      )}
+      {panel === 'library' && <Library />}
+      {panel === 'tools' && <Tools masked={prefs.masked} />}
 
       {board.length === 0 ? (
         <p className="rounded-lg border border-dashed border-border p-pad text-muted">{t('board.empty')}</p>
       ) : (
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,22rem),1fr))] items-start gap-gutter">
+        <div key={prefs.preset} className={boardGrid}>
           {board.map((entry, i) => {
             const gen = getGenerator(entry.id);
             const title = t(gen.titleKey);

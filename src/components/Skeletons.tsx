@@ -12,9 +12,9 @@ import type { Lang } from '../i18n';
 import { defaultBoard } from '../lib/board';
 import { getGenerator } from '../registry';
 import type { AnyGenerator } from '../registry';
-import { iconButton, textButton, toolbarControl, toolbarLangCell, toolbarRow, toolbarSearch } from './buttons';
+import { boardGrid, cardFrame, iconButton, primaryButton, textButton, toolbarControl, toolbarLinks, toolbarRow, toolbarSearch } from './buttons';
 import FlapText from './FlapText';
-import { CopyIcon, GripIcon, MoreIcon, RefreshIcon } from './icons';
+import { CopyIcon, GitHubIcon, GripIcon, MoreIcon, RefreshIcon } from './icons';
 
 const control = toolbarControl;
 const field = 'rounded-md border border-border bg-surface-raised px-2 py-1 min-h-9 text-base text-fg';
@@ -46,7 +46,8 @@ export function ToolbarSkeleton({ lang }: { lang: Lang }) {
       <div className="relative">
         <span className={control}>{t('appearance.title', {}, lang)}</span>
       </div>
-      <div className={toolbarLangCell}>
+      <div className={toolbarLinks}>
+        <span className={control}><GitHubIcon /></span>
         <span lang={other} className={control}>
           {t('lang.switchTo', {}, lang)}
         </span>
@@ -183,7 +184,7 @@ function CardSkeleton({ gen, lang, board }: { gen: AnyGenerator; lang: Lang; boa
   const value = blankValue(gen, params);
   const formats = gen.formats ?? FORMAT_IDS;
   return (
-    <article className="relative flex flex-col gap-3 rounded-lg border border-border bg-surface p-pad">
+    <article className={cardFrame}>
       <header className="flex items-start justify-between gap-2">
         {board && (
           <span className="-ms-1 mt-1 inline-flex text-muted">
@@ -195,8 +196,8 @@ function CardSkeleton({ gen, lang, board }: { gen: AnyGenerator; lang: Lang; boa
           <span className={iconButton}>
             <RefreshIcon />
           </span>
-          <span className={iconButton}>
-            <CopyIcon />
+          <span className={primaryButton}>
+            <CopyIcon /><span className="hidden sm:inline">{t('ui.copy', {}, lang)}</span>
           </span>
           {board && (
             <div className="relative">
@@ -229,7 +230,7 @@ function CardSkeleton({ gen, lang, board }: { gen: AnyGenerator; lang: Lang; boa
       {gen.rules && <Checklist gen={gen} params={params} lang={lang} />}
       {gen.noteKey && <p className="text-sm text-muted">{t(gen.noteKey, {}, lang)}</p>}
       {board ? (
-        <details className="border-t border-border pt-2">
+        <details className="mt-auto border-t border-border pt-2">
           <summary className="min-h-9 cursor-pointer py-1 text-sm text-muted">{t('card.settings', {}, lang)}</summary>
         </details>
       ) : (
@@ -243,14 +244,21 @@ function CardSkeleton({ gen, lang, board }: { gen: AnyGenerator; lang: Lang; boa
 export function BoardSkeleton({ lang }: { lang: Lang }) {
   return (
     <Inert className="flex flex-col gap-gutter">
-      <div className="flex flex-wrap items-center gap-2">
-        {['action.regenerateAll', 'action.copyAll', 'action.addGenerator', 'action.resetBoard'].map((key) => (
+      <div className="flex flex-wrap items-center gap-2 max-sm:[&>span]:flex-1 max-sm:[&>span]:basis-2/5">
+        <span className={primaryButton}>+ {t('action.addGenerator', {}, lang)}</span>
+        {['action.regenerateAll', 'action.copyAll', 'tools.title'].map((key) => (
           <span key={key} className={textButton}>
             {t(key, {}, lang)}
           </span>
         ))}
+        <div className="ms-auto flex flex-wrap items-center justify-between gap-2 max-sm:basis-full">
+          <span className="flex items-center gap-2 text-sm text-muted">
+            {t('preset.title', {}, lang)}<span className={textButton}>{t('preset.personal', {}, lang)}</span>
+          </span>
+          <span className="px-1 text-sm text-muted">{t('action.resetBoard', {}, lang)}</span>
+        </div>
       </div>
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,22rem),1fr))] items-start gap-gutter">
+      <div className={boardGrid}>
         {defaultBoard().map((entry) => (
           <div key={entry.id}>
             <CardSkeleton gen={getGenerator(entry.id)} lang={lang} board />

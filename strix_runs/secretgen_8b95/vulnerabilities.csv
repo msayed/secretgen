@@ -1,0 +1,4 @@
+id,title,severity,timestamp,file
+vuln-0001,CVE-2026-141400 in css-what 7.0.0 (uncontrolled recursion in selector parser),INFO,2026-12-12 18:39:56 UTC,vulnerabilities/vuln-0001.md
+vuln-0002,CVE-2026-141399 in css-what 7.0.0 (uncontrolled recursion in stringify serialization),INFO,2026-12-12 18:40:35 UTC,vulnerabilities/vuln-0002.md
+vuln-0003,CVE-2026-141401 in css-what 7.0.0 (scope-escape via raw CSS delimiters in selectors),INFO,2026-12-12 18:41:14 UTC,vulnerabilities/vuln-0003.md

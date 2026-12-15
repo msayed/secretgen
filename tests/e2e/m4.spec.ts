@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { ACCENTS } from '../../src/lib/prefs';
 import { t } from '../../src/i18n';
 import { expectAccessible, expectClean, shortcutsReady, watch } from './helpers';
 
@@ -18,9 +19,27 @@ async function choose(page: Page, theme: string, accent: string): Promise<void> 
   await page.keyboard.press('Escape');
 }
 
+for (const lang of ['en', 'ar'] as const) {
+  test(`GitHub header link is localized and fits the toolbar (${lang})`, async ({ page }) => {
+    await page.goto(lang === 'ar' ? './ar/' : './');
+    const label = t('nav.github', {}, lang);
+    const link = page.getByRole('banner').getByRole('link', { name: label });
+    await expect(link).toHaveAttribute('href', 'https://github.com/msayed/secretgen');
+    await expect(link).toHaveAttribute('title', label);
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [320, 390, 640, 768, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      await expect(link.locator('svg')).toBeInViewport({ ratio: 1 });
+      expect(await page.getByRole('banner').evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+    }
+  });
+}
+
 test.describe('themes and accents', () => {
   for (const theme of ['dark', 'light']) {
-    for (const accent of ['yellow', 'blue']) {
+    for (const accent of ACCENTS) {
       test(`${theme} + ${accent}: applied, persisted, accessible on board and generator page`, async ({ page }) => {
         const w = await watch(page);
         await page.goto('./');
@@ -367,7 +386,7 @@ test.describe('tile visibility, word wrapping, numbers', () => {
   };
 
   for (const theme of ['dark', 'light']) {
-    for (const accent of ['yellow', 'blue']) {
+    for (const accent of ACCENTS) {
       test(`${theme} + ${accent}: tiles are at least 3:1 against the card, text 4.5:1`, async ({ page }) => {
         await page.goto('./');
         await expect(page.locator('[data-card-id]').first()).toBeVisible();

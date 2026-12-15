@@ -1,6 +1,6 @@
 /*
  * Themes and accents. Plain (unlayered) CSS, so these always beat the token defaults.
- * <html data-theme="dark|light" data-accent="yellow|blue"> is set by public/init.js before first paint
+ * <html data-theme="dark|light" data-accent="<palette>"> is set by public/init.js before first paint
  * and kept in sync by the appearance menu.
  */
 :root,
@@ -51,3 +51,68 @@
   --color-on-accent: #ffffff;
   --color-accent-fg: #0b5cad;
 }
+
+[data-accent='sea'] { --color-accent: #63dfc4; --color-on-accent: #05221f; --color-accent-fg: #63dfc4; }
+[data-accent='orchid'] { --color-accent: #ccafff; --color-on-accent: #24153b; --color-accent-fg: #ccafff; }
+[data-accent='ember'] { --color-accent: #ffac7f; --color-on-accent: #301a10; --color-accent-fg: #ffac7f; }
+[data-accent='rose'] { --color-accent: #ff99b6; --color-on-accent: #371023; --color-accent-fg: #ff99b6; }
+
+[data-theme='light'][data-accent='sea'] { --color-accent: #006759; }
+[data-theme='light'][data-accent='orchid'] { --color-accent: #6736a3; }
+[data-theme='light'][data-accent='ember'] { --color-accent: #9c390d; }
+[data-theme='light'][data-accent='rose'] { --color-accent: #a12153; }
+[data-theme='light'][data-accent]:not([data-accent='yellow']) {
+  --color-on-accent: #fff;
+  --color-accent-fg: var(--color-accent);
+}
+
+[data-accent='blue'] { --palette-dark: #171d24; --palette-light: #f6faff; }
+[data-accent='sea'] { --palette-dark: #141f1c; --palette-light: #f4fcf9; }
+[data-accent='orchid'] { --palette-dark: #1e1924; --palette-light: #faf7ff; }
+[data-accent='ember'] { --palette-dark: #221a16; --palette-light: #fff8f2; }
+[data-accent='rose'] { --palette-dark: #24191d; --palette-light: #fff7fa; }
+
+/* Gently tint the paper and the cards while retaining the original signal palette. */
+[data-accent]:not([data-accent='yellow']) {
+  --color-bg: color-mix(in srgb, var(--color-accent) 5%, #101114);
+  --color-surface: var(--palette-dark);
+  --color-surface-raised: color-mix(in srgb, var(--color-accent) 8%, #222328);
+  --color-border: color-mix(in srgb, var(--color-accent) 12%, #36373c);
+  --color-fg: #f7f7fa;
+  --color-muted: #bec1c9;
+}
+[data-theme='light'][data-accent]:not([data-accent='yellow']) {
+  --color-bg: color-mix(in srgb, var(--color-accent) 8%, #fafafa);
+  --color-surface: var(--palette-light);
+  --color-surface-raised: color-mix(in srgb, var(--color-accent) 6%, white);
+  --color-border: color-mix(in srgb, var(--color-accent) 15%, #d4d5da);
+  --color-fg: #191b23;
+  --color-muted: #494d57;
+}
+
+.mode-option, .palette-option {
+  border: 1px solid var(--color-border);
+  border-radius: .625rem;
+  padding: .55rem;
+  font-size: .875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mode-option { display: grid; place-items: center; min-height: 2.75rem; text-align: center; }
+.mode-option:has(:checked) { background: var(--color-accent); color: var(--color-on-accent); }
+.palette-option:has(:checked) { background: color-mix(in srgb, var(--color-accent) 10%, var(--color-surface)); }
+:is(.palette-option,.mode-option):is(:hover,:has(:checked)) { border-color: var(--color-accent-fg); }
+:is(.palette-option,.mode-option):focus-within { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.palette-strip {
+  display: block;
+  height: 1.6rem;
+  margin-bottom: .45rem;
+  border-radius: .35rem;
+  background: linear-gradient(to right, var(--stops));
+}
+[data-swatch='yellow'] { --stops: #ffd23f 25%, #e8a823 25% 50%, #f4eedd 50% 75%, #282723 75%; }
+[data-swatch='blue'] { --stops: #194270 25%, #377abe 25% 50%, #7cc4ff 50% 75%, #d7edff 75%; }
+[data-swatch='sea'] { --stops: #006759 25%, #29ab98 25% 50%, #63dfc4 50% 75%, #cdf8ed 75%; }
+[data-swatch='orchid'] { --stops: #6736a3 25%, #976ed5 25% 50%, #ccafff 50% 75%, #eaddff 75%; }
+[data-swatch='ember'] { --stops: #9c390d 25%, #e46a31 25% 50%, #ffac7f 50% 75%, #ffe5cf 75%; }
+[data-swatch='rose'] { --stops: #a12153 25%, #d6537f 25% 50%, #ff99b6 50% 75%, #ffe1eb 75%; }
